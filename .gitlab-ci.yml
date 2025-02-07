@@ -1,0 +1,45 @@
+#Apache Maven variables
+variables:
+  M2_HOME: ~/apache-maven-3.9.9
+  M2: $M2_HOME/bin
+  MAVEN_OPTS: "-Xms256m -Xmx512m"
+
+#Add mvn to PATH environment variable
+before_script:
+  - export PATH=$PATH:$M2
+
+#Pipeline stages
+stages:
+  - Build
+  - Test
+  - Package
+
+#Compile program based on pom.xml
+build:
+  stage: Build
+  script:
+    - mvn compile
+  tags:
+    - cpsc501
+
+#Test program based on pom.xml
+test:
+  stage: Test
+  script:
+    - mvn test
+  tags:
+    - cpsc501
+
+#Package program based on pom.xml
+package:
+  stage: Package
+  script:
+    - mvn package
+    - cp target/refactoring-assignment-1-1.0-SNAPSHOT.jar refactoring-assignment-1-1.0-SNAPSHOT.jar
+  artifacts:
+    paths:
+      - refactoring-assignment-1-1.0-SNAPSHOT.jar
+  tags:
+    - cpsc501
+  only:
+    - master

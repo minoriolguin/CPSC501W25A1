@@ -35,6 +35,7 @@ package:
   stage: Package
   script:
     - mvn package
+    - cd ..
     - cp target/refactoring-assignment-1-1.0-SNAPSHOT.jar refactoring-assignment-1-1.0-SNAPSHOT.jar
   artifacts:
     paths:

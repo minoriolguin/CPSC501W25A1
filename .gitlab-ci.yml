@@ -42,5 +42,5 @@ package:
       - refactoring-assignment-1-1.0-SNAPSHOT.jar
   tags:
     - cpsc501
-  only:
-    - master
+#  only:
+#    - master

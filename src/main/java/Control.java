@@ -10,9 +10,9 @@ public class Control {
     Set<String> confirmCommands = new HashSet<>();
     Set<String> exitCommands = new HashSet<>();
     Set<String> partialCommands = new HashSet<>();
-    Map<String, String> characterMap;
-    Map<String, String> directionMap;
-    Map<String, String> itemMap;
+    Map<String, String> characterMap = new HashMap<>();
+    Map<String, String> directionMap = new HashMap<>();
+    Map<String, String> itemMap = new HashMap<>();
 
     String Hatter = "Hatter";
     String QueenOfHearts = "Queen Of Hearts";

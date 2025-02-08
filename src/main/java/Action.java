@@ -10,7 +10,7 @@ public class Action {
     private Location currentLocation;
 
     // location, character, items and door maps
-    ArrayList<Location> allLocations = new ArrayList<>();
+    Map<String, Location> allLocations = new HashMap<>();
     Map<String, Character> allCharacters;
     Map<String, Item> allItems;
     Map<String, String> doorMap = Map.of(
@@ -27,27 +27,29 @@ public class Action {
     // counters and bools
     int counter = 0;
     boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
-    boolean door1Locked = true;
-    boolean door2Locked = true;
+    boolean door1Locked = true, door2Locked = true;
     boolean receivedSpecialMessage = false;
+
+    Scanner scanner;
 
     // Constructor for action
     public Action(
-            ArrayList<Location> locations,
+            List<Location> locations,
             Location startLocation,
-            HashMap<String, Character> characters,
-            HashMap<String, Item> items,
+            Map<String, Character> characters,
+            Map<String, Item> items,
             Inventory inventory) {
-        this.allLocations = locations;
         this.allCharacters = characters;
         this.allItems = items;
         this.playerInventory = inventory;
-        if (allLocations.contains(startLocation))
-        {
-            this.currentLocation = startLocation;
+
+        for (Location loc : locations) {
+            allLocations.put(loc.getName(), loc);
         }
-        else
-        {
+
+        if (allLocations.containsValue(startLocation)) {
+            this.currentLocation = startLocation;
+        } else {
             System.out.println("Error: Starting location " + startLocation.getName() + " not found.");
         }
     }
@@ -59,19 +61,19 @@ public class Action {
     boolean getWin() { return this.win; }
 
     // set player wins
-    void playerWins() { this.win = true; }
+    public void playerWins() { this.win = true; }
 
     // setters for door locks
-    void setDoor1Lock(boolean isLocked) { this.door1Locked = isLocked; }
-    void setDoor2Lock(boolean isLocked) { this.door2Locked = isLocked; }
+    public void setDoor1Lock(boolean isLocked) { this.door1Locked = isLocked; }
+    public void setDoor2Lock(boolean isLocked) { this.door2Locked = isLocked; }
 
     // setter for location changed
-    void setLocationChanged(boolean locationChanged) { this.locationChanged = locationChanged; }
+    public void setLocationChanged(boolean locationChanged) { this.locationChanged = locationChanged; }
 
     // method for auto transitions, when a player is transitioned without entering a command
-    void autoTransitionTo(Location nextLocation)
+    public void autoTransitionTo(Location nextLocation)
     {
-        if (allLocations.contains(nextLocation)) {
+        if (allLocations.containsValue(nextLocation)) {
             currentLocation = nextLocation;
             currentLocation.displayDescription();
             setLocationChanged(true);
@@ -83,8 +85,7 @@ public class Action {
     }
 
     // displays a help menu that lists exits available to the player
-    void displayHelp()
-    {
+    public void displayHelp() {
         Map<String, String> exits = currentLocation.exits;
 
         System.out.println("Help: try going in one of the following directions\\n");
@@ -95,25 +96,25 @@ public class Action {
     }
 
     // moves the player based on the command they enter
-    void movePlayer(String direction)
+    public void movePlayer(String direction)
     {
         if (currentLocation.hasExit(direction))
         {
             String nextLocationName = currentLocation.getExit(direction);
 
-            if (nextLocationName.equals("Rabbit Hole"))
+            if (nextLocationName.equals("Rabbit Hole") && allLocations.containsKey(nextLocationName))
             {
                 currentLocation = allLocations.get(nextLocationName);
                 currentLocation.displayDescription();
 
-                autoTransitionTo("Room Full of Doors");
+                autoTransitionTo(allLocations.get("Room Full of Doors"));
                 return;
             }
 
             // special case of winning the game
             if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
             {
-                if (playerInventory.hasItem("gold key"))
+                if (playerInventory.hasItem(allItems.get("gold key")))
                 {
                     playerWins();
                     System.out.println("\n\nYou rub your eyes, was it really that dark down there. "
@@ -166,36 +167,36 @@ public class Action {
     }
 
     // handles when the character moves through a door
-    public void handleEnterDoorCommand(ArrayList<String> command_words) {
-        String targetDoor;
+    public void handleEnterDoorCommand(ArrayList<String> commandWords) {
+        StringBuilder targetDoor;
 
         // checks if the character is in special location where they need 3 commands
-        if (currentLocation.equals(allLocations.containsKey("Room Full of Doors"))) {
-            if (command_words.size() < 3) {
+        if (currentLocation.equals(allLocations.getOrDefault("Room Full of Doors", null))) {
+            if (commandWords.size() < 3) {
                 System.out.println("Enter what? Please specify a door.\n");
                 return;
             }
 
-            targetDoor = command_words[1];
-            for (int i = 2; i < command_words.size(); ++i) {
-                targetDoor += " " + command_words[i];
+            targetDoor = new StringBuilder(commandWords.get(1));
+            for (int i = 2; i < commandWords.size(); ++i) {
+                targetDoor.append(" ").append(commandWords.get(i));
             }
         }
 
         // sets the door to door_1 to make sure it's not locked
-        else if (currentLocation.equals(allLocations.containsKey("Return to Above Ground"))) {
-            targetDoor = "door1";
+        else if (currentLocation.equals(allLocations.getOrDefault("Return to Above Ground", null))) {
+            targetDoor = new StringBuilder("door1");
         }
 
         // otherwise set to door to handle player entering unlabeled door
         else {
-            targetDoor = "door";
+            targetDoor = new StringBuilder("door");
         }
 
         // if the door a valid door exit
-        if (doorMap.containsValue(targetDoor)) {
+        if (doorMap.containsValue(targetDoor.toString())) {
             // if the door isn't locked
-            String exit_key = doorMap.at(targetDoor);
+            String exit_key = doorMap.get(targetDoor.toString());
             if (!isDoorLocked(exit_key)) {
                 movePlayer(exit_key);
             }
@@ -208,416 +209,280 @@ public class Action {
     // Checks if a string is an item
     public boolean isItem(String itemName) { return allItems.containsKey(itemName); }
 
-    // finds the item by it's name, if the item is found, returns the item
-    public Item findItemByName(string item_name) {
-        auto it = all_items->find(item_name);
-        if (it != all_items->end())
-        {
-            return it->second;
-        }
-        else
-        {
-            throw runtime_error("Item not found: " + item_name);
-        }
-    }
-
     // handles when the player enters 'take' item
-    void takeItem(Item item)
-    {
+    public void takeItem(Item item) {
         // checks if the item is in the current location
-        if (current_location->hasItem(item.getName()))
-        {
+        if (currentLocation.hasItem(item.getName())) {
             // tries to put item in play inventory
-            boolean item_taken = playerInventory.addItem(item);
+            boolean itemTaken = playerInventory.addItem(item);
             // if successful
-            if (item_taken)
-            {
+            if (itemTaken) {
                 // removes item from current location
-                current_location->removeItem(item.getName());
-                cout << "You have taken the " << item.getName() << ".\n";
+                currentLocation.removeItem(item.getName());
+                System.out.println("You taken " + item.getName() + ".\n");
             }
         }
         // if the player already took the item
-        else if (playerInventory.hasItem(item.getName()))
-        {
-            cout << "There is no more " << item.getName() << "s here.\n";
+        else if (playerInventory.hasItem(item)) {
+            System.out.println("There is no more " + item.getName() + "s here.\n");
         }
         // if the item isn't in this location
-        else
-        {
-            cout << "There is no " << item.getName() << " here.\n";
+        else {
+            System.out.println("There is no more " + item.getName() + "s here.\n");
         }
     }
 
     // removes item from players inventory if player enters 'drop'
-    void dropItem(String item_name)
-    {
-        if (playerInventory.hasItem(item_name))
-        {
+    public void dropItem(String itemName) {
+        if (playerInventory.hasItem(allItems.get(itemName))) {
             // removes the item from player inventory if it is there and adds to current location
-            playerInventory.removeItem(item_name, "drop");
-            current_location->addItem(item_name);
+            playerInventory.removeItem(allItems.get(itemName), "drop");
+            currentLocation.addItem(itemName);
         }
-        else
-        {
-            // if the item is not in the players inventory and they try to drop
-            cout << "Unable to find " << item_name << " in your inventory." << endl;
+        else {
+            // if the item is not in the players inventory, and they try to drop
+            System.out.println("Unable to find " + itemName + " in your inventory.\n");
         }
     }
 
     // handles if player enters 'eat' item
-    void eatItem(String item_name)
-    {
-        addAchievement(findItemByName(item_name).getAchievement());
-        playerInventory.removeItem(item_name, "eat");
+    public void eatItem(String itemName) {
+        addAchievement(allItems.get(itemName).getAchievement());
+        playerInventory.removeItem(allItems.get(itemName), "eat");
     }
 
     // handles if the player tries to use a key
-    void useKey(String item_name)
-    {
-        if (playerInventory.hasItem(item_name))
-        {
-            if (current_location->getName() == "Room Full of Doors")
-            {
-                cout << "You use the gold key to unlock the door and put it back into your pocket." << endl;
+    public void useKey(String itemName) {
+        if (playerInventory.hasItem(allItems.get(itemName))) {
+            if (getCurrentLocation().getName().equals("Room Full of Doors")) {
+                System.out.println("You use the gold key to unlock the door and put it back into your pocket.\n");
                 setDoor1Lock(false);
+            } else {
+                System.out.println("You can't use the gold key here.\n");
             }
-            else
-            {
-                cout << "You can't use the gold key here." << endl;
-            }
-        }
-        else
-        {
-            cout << "You don't have a gold key in your inventory." << endl;
+        } else {
+            System.out.println("You don't have a gold key in your inventory\n");
         }
     }
 
     // handles if the player tries to use the flamingo
-    void useFlamingo(String item_name)
-    {
-        if (playerInventory.hasItem(item_name))
-        {
-            if (current_location->hasItem("hedgehog"))
-            {
-                addAchievement(findItemByName(item_name).getAchievement());
-                cout << "You use the flamingo to play croquet, using the hedgehogs as croquet balls." << endl;
+    public void useFlamingo(String itemName) {
+        if (playerInventory.hasItem(allItems.get(itemName))) {
+            if (getCurrentLocation().hasItem("hedgehog")) {
+                addAchievement(allItems.get(itemName).getAchievement());
+                System.out.println("You use the flamingo to play croquet, using the hedgehogs as croquet balls.");
+            } else {
+                System.out.println("You can't use the " + itemName + " with out a hedgehog ball.");
             }
-            else
-            {
-                cout << "You can't use the " << item_name << " with out a hedgehog ball." << endl;
-            }
-        }
-        else
-        {
-            cout << "You don't have a " << item_name << " in your inventory." << endl;
+        } else {
+            System.out.println("You don't have a " + itemName + " in your inventory.");
         }
     }
 
     // handles if player enters 'wear' item
-    void wearHat(String item_name)
-    {
-        if (playerInventory.hasItem(item_name) && findItemByName(item_name).isWearable())
-        {
-            if (hatIsOn)
-            {
-                cout << "You are already wearing the hat." << endl;
+    public void wearHat(String itemName) {
+        if (playerInventory.hasItem(allItems.get(itemName)) && allItems.get(itemName).isWearable()) {
+            if (hatIsOn) {
+                System.out.println("You are already wearing the hat.");
+            } else {
+                playerInventory.removeItem(allItems.get(itemName), "drop");
+                addAchievement(allItems.get(itemName).getAchievement());
+                System.out.println("You put on the hat.");
             }
-            else
-            {
-                playerInventory.removeItem(item_name, "drop");
-                addAchievement(findItemByName(item_name).getAchievement());
-                cout << "You put on the hat." << endl;
-            }
-        }
-        else
-        {
-            cout << "You are not wearing a hat, silly." << endl;
+        } else {
+            System.out.println("You are not wearing a hat, silly.");
         }
     }
 
     // handles if player enters 'take off' item
-    void takeOffHat(String item_name)
-    {
-        if (hatIsOn && !playerInventory.isFull())
-        {
-            playerInventory.addItem(findItemByName(item_name));
-            cout << "You take off the hat and put it in your inventory." << endl;
-        }
-        else if (hatIsOn && playerInventory.isFull())
-        {
-            cout << "Your inventory is full, please remove an item to take off the hat and place it in your inventory." << endl;
-        }
-        else if (!hatIsOn)
-        {
-            cout << "You are not wearing a hat, silly." << endl;
+    public void takeOffHat(String itemName) {
+        if (hatIsOn && !playerInventory.isFull()) {
+            playerInventory.addItem(allItems.get(itemName));
+            System.out.println("You take off the hat and put it in your inventory.");
+        } else if (hatIsOn && playerInventory.isFull()) {
+            System.out.println("Your inventory is full, please remove an item to take off the hat and place it in your inventory.");
+        } else if (!hatIsOn) {
+            System.out.println("You are not wearing a hat, silly.");
         }
     }
 
     // toggles the light, unlocks the door 2 if light is on
-    void toggleLight()
-    {
+    public void toggleLight() {
         lampIsOn = !lampIsOn;
         setDoor2Lock(!lampIsOn);
     }
 
-    // finds the character by it's name, if the character is found, returns the character
-    Character findCharacterByName(String character_name)
-    {
-        auto it = all_characters.find(characterName);
-        if (it != all_characters->end())
-        {
-            return it->second;
-        }
-        else
-        {
-            throw runtime_error("Item not found: " + character_name);
-        }
-    }
-
     // checks if the string entered is a valid character
-    boolean isCharacter(String character_name)
-    {
-        return all_characters->find(character_name) != all_characters->end();
-    }
+    public boolean isCharacter(String character_name) { return allCharacters.containsKey(character_name);}
 
     // checks if yes is a valid yes
-    boolean isYes(String input)
-    {
-        return find(valid_yes.begin(), valid_yes.end(), input) != valid_yes.end();
-    }
+    public boolean isYes(String input) { return validYes.contains(input); }
 
     // handles talk to character action
-    void talkToCharacter(String character_name)
-    {
-        if (isCharacter(character_name))
-        {
-            Character character = findCharacterByName(character_name);
-            if (current_location->hasCharacter(character_name))
-            {
-                received_special_message = character.talkToPlayer(counter);
-                if (counter > 2)
-                {
+    public void talkToCharacter(String character_name) {
+        if (isCharacter(character_name)) {
+            Character character = allCharacters.get(character_name);
+            if (getCurrentLocation().hasCharacter(character_name)) {
+                receivedSpecialMessage = character.talkToPlayer(counter);
+                if (counter > 2) {
                     counter = 0;
-                }
-                else
-                {
+                } else {
                     counter++;
                 }
-                if (received_special_message)
-                {
-                    string input;
-                    cout << "The Gryphon is offering you the Golden Key, would you like to accept?" << endl;
-                    getline(cin, input);
-                    if (isYes(input))
-                    {
-                        takeItem(findItemByName("gold key"));
-                        addAchievement(findItemByName("gold key").getAchievement());
+                if (receivedSpecialMessage) {
+                    System.out.println("The Gryphon is offering you the Golden Key, would you like to accept?");
+                    scanner = new Scanner(System.in);
+                    String input = scanner.nextLine();
+                    if (isYes(input)) {
+                        takeItem(allItems.get("gold key"));
+                        addAchievement(allItems.get("gold key").getAchievement());
                         character.removeCharacterItem();
+                    } else {
+                        System.out.println("Never mind, move along!");
                     }
-                    else
-                    {
-                        cout << "Never mind, move along!" << endl;
-                    }
+                    scanner.close();
                 }
+            } else {
+                System.out.println("The " + character_name + " is not in the " + getCurrentLocation().getName() + ".");
             }
-            else
-            {
-                cout << "The " << character_name << " is not in the " << current_location->getName() << "." << endl;
-            }
-        }
-        else
-        {
-            cout << "That character does not exist. :(" << endl;
+        } else {
+            System.out.println("That character does not exist. :(");
         }
     }
 
     // handles follow character action
-    void followCharacter(String direction, String characterName)
-    {
-        if (isCharacter(characterName))
-        {
-            Character character = findCharacterByName(characterName);
-            if (currentLocation.hasCharacter(characterName) && character.hasAction(direction))
-            {
+    public void followCharacter(String direction, String characterName) {
+        if (isCharacter(characterName)) {
+            Character character = allCharacters.get(characterName);
+            if (currentLocation.hasCharacter(characterName) && character.hasAction(direction)) {
                 System.out.println("You started following " + characterName + "... This seems to be a short-cut... ");
-
                 movePlayer(direction);
             }
-            else if (!currentLocation.hasCharacter(characterName))
-            {
-                System.out.println("The " + characterName + " is not in the " + currentLocation.getName() << "." );
+            else if (!currentLocation.hasCharacter(characterName)) {
+                System.out.println("The " + characterName + " is not in the " + getCurrentLocation().getName() + "." );
+            } else {
+                System.out.println("You can't follow the " + characterName + ".");
             }
-            else
-            {
-                cout << "You can't follow the " << character_name << "." << endl;
-            }
-        }
-        else
-        {
-            cout << "That character does not exist. :(" << endl;
+        } else {
+            System.out.println("That character does not exist. :(");
         }
     }
 
     // add the achievement to the achievement set if it doesn't already have it
-    void addAchievement(String achievement)
-    {
-        if (achievement.isEmpty())
-        {
+    public void addAchievement(String achievement) {
+        if (achievement.isEmpty()) {
             return;
         }
 
-        if (achievements.find(achievement) == achievements.end())
-        {
-            achievements.insert(achievement);
-            cout << "You've earned the achievement: " << achievement << "\n"
-                    << endl;
+        if (!achievements.contains(achievement)) {
+            achievements.add(achievement);
+            System.out.println("You've earned the achievement: " + achievement + ".\n");
+        } else {
+            System.out.println("You've already have the achievement: " + achievement + ".\n");
         }
     }
 
     // output the achievements that the player earned
-    void displayAchievements()
+    public void displayAchievements()
     {
         int achievementsCount = achievements.size();
-        cout << endl;
+        System.out.println();
 
         if (achievementsCount == 0)
         {
-            cout << "You did not earn any achivements." << endl;
+            System.out.println("You did not earn any achievements.");
         }
         else if (achievementsCount == 1)
         {
-            cout << "1 achievement earned:" << endl;
-            cout << "- " << *achievements.begin() << endl;
+            System.out.println("1 achievement earned:");
+            System.out.println("- " + achievements.iterator().next());
         }
         else
         {
-            cout << achievementsCount << " achievements earned:" << endl;
-            for (const string &achievement : achievements)
+            System.out.println(achievementsCount + " achievements earned:");
+            for (String achievement : achievements)
             {
-                cout << "- " << achievement << endl;
+                System.out.println("- " + achievement);
             }
         }
-
-        cout << endl;
+        System.out.println();
     }
 
     // Takes input as vector<string> matches the action words to an above method and calls it
-    void doAction(ArrayList<String> action_words)
-    {
-        if ((current_location->hasItem(action_words[1])) && action_words.size() > 1)
-        {
-            Item item = findItemByName(action_words[1]);
-            if ((action_words[0] == "read" || action_words[0] == "inspect"))
-            {
+    public void doAction(ArrayList<String> actionWords) {
+        if ((getCurrentLocation().hasItem(actionWords.get(1))) && actionWords.size() > 1) {
+            Item item = allItems.get(actionWords.get(1));
+            if ((actionWords.getFirst().equals("read") || actionWords.getFirst().equals("inspect"))) {
                 addAchievement(item.getAchievement());
-                cout << item.getDescription() << endl;
-            }
-            else if (action_words[0] == "take" || action_words[0] == "pick")
-            {
+                System.out.println(item.getDescription());
+            } else if (actionWords.getFirst().equals("take") || actionWords.getFirst().equals("pick")) {
                 takeItem(item);
-                if (action_words[1] != "hat" && action_words[1] != "flamingo")
-                {
+                if (!actionWords.get(1).equals("hat") && !actionWords.get(1).equals("flamingo")) {
                     addAchievement(item.getAchievement());
                 }
-            }
-            else if ((action_words[0] == "turn on" || action_words[0] == "turn off") && current_location->hasItem("lamp"))
-            {
-                if (lampIsOn && action_words[0] == "turn on")
-                {
-                    cout << "The lamp is already on!" << endl;
-                }
-                else if (!lampIsOn && action_words[0] == "turn off")
-                {
-                    cout << "The lamp is already off!" << endl;
-                }
-                else
-                {
+            } else if ((actionWords.getFirst().equals("turn on") || actionWords.getFirst().equals("turn off")) && getCurrentLocation().hasItem("lamp")) {
+                if (lampIsOn && actionWords.getFirst().equals("turn on")) {
+                    System.out.println("The lamp is already on!");
+                } else if (!lampIsOn && actionWords.getFirst().equals("turn off")) {
+                    System.out.println("The lamp is already off!");
+                } else {
                     toggleLight();
-                    cout << "The lamp " << (lampIsOn ? " is now ON." : " is now OFF.") << endl;
+                    System.out.println("The lamp " + (lampIsOn ? " is now ON." : " is now OFF."));
                 }
             }
-        }
-        else if (action_words[0] == "inventory" || action_words[0] == "i")
-        {
+        } else if (actionWords.getFirst().equals("inventory") || actionWords.getFirst().equals("i")) {
             playerInventory.displayInventory();
-        }
-        else if (action_words[0] == "help" || action_words[0] == "h")
-        {
+        } else if (actionWords.getFirst().equals("help") || actionWords.getFirst().equals("h")) {
             displayHelp();
-        }
-        else if (action_words.size() == 1)
-        {
-            cout << "You need to enter an item after " << action_words[0] << " to " << action_words[0] << " it." << endl;
-        }
-        else if (action_words[0] == "use" || action_words[0] == "wear" || action_words[0] == "take off")
-        {
-            if (action_words.size() > 1)
-            {
-                if (action_words[1] == "flamingo")
-                {
-                    useFlamingo(action_words[1]);
+        } else if (actionWords.size() == 1) {
+            System.out.println("You need to enter an item after " + actionWords.getFirst() + " to " + actionWords.getFirst() + " it.");
+        } else if (actionWords.getFirst().equals("use") || actionWords.getFirst().equals("wear") || actionWords.getFirst().equals("take off")) {
+            if (actionWords.size() > 1) {
+                if (actionWords.get(1).equals("flamingo")) {
+                    useFlamingo(actionWords.get(1));
                 }
-                else if (action_words[1] == "hat")
-                {
-                    if (action_words[0] == "wear")
-                    {
-                        if (!hatIsOn)
-                        {
-                            wearHat(action_words[1]);
+                else if (actionWords.get(1).equals("hat")) {
+                    if (actionWords.getFirst().equals("wear")) {
+                        if (!hatIsOn) {
+                            wearHat(actionWords.get(1));
                         }
                     }
-                    else if (action_words[0] == "take off")
-                    {
-                        if (hatIsOn)
-                        {
-                            takeOffHat(action_words[1]);
+                    else if (actionWords.getFirst().equals("take off")) {
+                        if (hatIsOn) {
+                            takeOffHat(actionWords.get(1));
                         }
                     }
-                    else if (action_words[0] == "use")
-                    {
-                        if (hatIsOn)
-                        {
-                            takeOffHat(action_words[1]);
+                    else if (actionWords.getFirst().equals("use")) {
+                        if (hatIsOn) {
+                            takeOffHat(actionWords.get(1));
                         }
-                        else
-                        {
-                            wearHat(action_words[1]);
+                        else {
+                            wearHat(actionWords.get(1));
                         }
                     }
                 }
-                else if (action_words.size() > 2 && action_words[1] == "gold" && action_words[2] == "key")
-                {
+                else if (actionWords.size() > 2 && actionWords.get(1).equals("gold") && actionWords.get(2).equals("key")) {
                     useKey("gold key");
                 }
             }
-        }
-        else if (action_words[0] == "eat")
-        {
-            if (findItemByName(action_words[1]).isEdible())
-            {
-                eatItem(action_words[1]);
+        } else if (actionWords.getFirst().equals("eat")) {
+            if (allItems.get(actionWords.get(1)).isEdible()) {
+                eatItem(actionWords.get(1));
             }
-            else
-            {
-                cout << "You can't eat " << action_words[1] << "!" << endl;
+            else {
+                System.out.println("You can't eat " + actionWords.get(1) + "!");
             }
-        }
-        else if (action_words[0] == "talk to") {
-            talkToCharacter(action_words[1]);
-        }
-        else if (action_words[0] == "drop") {
-            dropItem(action_words[1]);
-        }
-        else if (action_words[0] == "follow") {
-            followCharacter(action_words[0], action_words[1]);
-        }
-        else if (!current_location.hasItem(action_words[1]) && action_words.size() == 2) {
-            cout << "There is no " << action_words[1] << " in " << current_location->getName() << "." << endl;
-        }
-        else {
-            System.out.println();
-            cout << "Cannot " << action_words[0] << " in " << current_location->getName() << endl;
+        } else if (actionWords.getFirst().equals("talk to")) {
+            talkToCharacter(actionWords.get(1));
+        } else if (actionWords.getFirst().equals("drop")) {
+            dropItem(actionWords.get(1));
+        } else if (actionWords.getFirst().equals("follow")) {
+            followCharacter(actionWords.getFirst(), actionWords.get(1));
+        } else if (!getCurrentLocation().hasItem(actionWords.get(1)) && actionWords.size() == 2) {
+            System.out.println("There is no " + actionWords.get(1) + " in " + getCurrentLocation().getName() + ".");
+        } else {
+            System.out.println("Cannot ");
+            System.out.println("Cannot " + actionWords.getFirst() + " in " + getCurrentLocation().getName());
         }
     }
 }

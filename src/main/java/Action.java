@@ -26,8 +26,7 @@ public class Action {
     Set<String> achievements;
     // counters and bools
     int counter = 0;
-    boolean win = false;
-    boolean lampIsOn, hatIsOn, locationChanged;
+    boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
     boolean door1Locked = true;
     boolean door2Locked = true;
     boolean receivedSpecialMessage = false;
@@ -39,53 +38,41 @@ public class Action {
             HashMap<String, Character> characters,
             HashMap<String, Item> items,
             Inventory inventory) {
-        lampIsOn = false;
-        hatIsOn = false;
-        allLocations = locations;
-        allCharacters = characters;
-        allItems = items;
-        playerInventory = inventory;
+        this.allLocations = locations;
+        this.allCharacters = characters;
+        this.allItems = items;
+        this.playerInventory = inventory;
         if (allLocations.contains(startLocation))
         {
-            Location currentLocation = allLocations.get(allLocations.indexOf(startLocation));
+            this.currentLocation = startLocation;
         }
         else
         {
-            System.out.println("Error: Starting location " + startLocation + " not found.");
+            System.out.println("Error: Starting location " + startLocation.getName() + " not found.");
         }
     }
 
     // single line getters
-    Location getCurrentLocation() { return currentLocation; }
-    boolean getLocationChanged() { return locationChanged; }
-    boolean getLampOn() { return lampIsOn; }
-    boolean getWin() { return win; }
+    Location getCurrentLocation() { return this.currentLocation; }
+    boolean getLocationChanged() { return this.locationChanged; }
+    boolean getLampOn() { return this.lampIsOn; }
+    boolean getWin() { return this.win; }
 
     // set player wins
-    void playerWins() { win = true; }
+    void playerWins() { this.win = true; }
 
     // setters for door locks
-    void setDoor1Lock(boolean isLocked)
-    {
-        door1Locked = isLocked;
-    }
-
-    void setDoor2Lock(boolean isLocked)
-    {
-        door2Locked = isLocked;
-    }
+    void setDoor1Lock(boolean isLocked) { this.door1Locked = isLocked; }
+    void setDoor2Lock(boolean isLocked) { this.door2Locked = isLocked; }
 
     // setter for location changed
-    void setLocationChanged(boolean locationChanged)
-    {
-        this.locationChanged = locationChanged;
-    }
+    void setLocationChanged(boolean locationChanged) { this.locationChanged = locationChanged; }
 
     // method for auto transitions, when a player is transitioned without entering a command
     void autoTransitionTo(Location nextLocation)
     {
         if (allLocations.contains(nextLocation)) {
-            currentLocation = allLocations.get(allLocations.indexOf(nextLocation));
+            currentLocation = nextLocation;
             currentLocation.displayDescription();
             setLocationChanged(true);
         }
@@ -98,7 +85,7 @@ public class Action {
     // displays a help menu that lists exits available to the player
     void displayHelp()
     {
-        Map<String, String> exits = currentLocation.getExitList();
+        Map<String, String> exits = currentLocation.exits;
 
         System.out.println("Help: try going in one of the following directions\\n");
         for (String exit : exits.keySet())
@@ -110,21 +97,21 @@ public class Action {
     // moves the player based on the command they enter
     void movePlayer(String direction)
     {
-        if (current_location.hasExit(direction))
+        if (currentLocation.hasExit(direction))
         {
-            string next_location_name = current_location.getExit(direction);
+            String nextLocationName = currentLocation.getExit(direction);
 
-            if (next_location_name.equals("Rabbit Hole"))
+            if (nextLocationName.equals("Rabbit Hole"))
             {
-                current_location = all_locations.get(next_location_name);
-                current_location.displayDescription();
+                currentLocation = allLocations.get(nextLocationName);
+                currentLocation.displayDescription();
 
                 autoTransitionTo("Room Full of Doors");
                 return;
             }
 
             // special case of winning the game
-            if (current_location.getName().equals("Return to Above Ground") && next_location_name.equals("Riverbank"))
+            if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
             {
                 if (playerInventory.hasItem("gold key"))
                 {
@@ -138,108 +125,91 @@ public class Action {
             }
 
             // if the location exists
-            if (all_locations.containsKey(next_location_name))
-            {
-                current_location = all_locations.get(next_location_name);
-                current_location.displayDescription();
+            if (allLocations.containsKey(nextLocationName)) {
+                currentLocation = allLocations.get(nextLocationName);
+                currentLocation.displayDescription();
                 setLocationChanged(true);
-            }
-            else
-            {
-                cout << "The destination '" << next_location_name << "' does not exist!" << endl;
+            } else {
+                System.out.println("The destination '" + nextLocationName + "' does not exist!");
                 setLocationChanged(false);
             }
-        }
-        else
-        {
-            cout << "You can't go that way." << endl;
+        } else {
+            System.out.println("You can't go that way.");
         }
     }
 
     // checks if the door is locked returns bool
-    boolean isDoorLocked(String door)
+    public boolean isDoorLocked(String door)
     {
-        if (door.equals("door_1")) {
-            if (door_1_locked) {
+        if (door.equals("door1")) {
+            if (door1Locked) {
                 System.out.println("Door 1 is locked, maybe a key would help...");
             }
             else {
                 System.out.println("You made it through the door... ");
             }
-            return door_1_locked;
+            return door1Locked;
         }
-        else if (door.equals("door_2")) {
-            if (door_2_locked) {
+        else if (door.equals("door2")) {
+            if (door2Locked) {
                 System.out.println("Door 2 is locked, who knows what could shed a little light on the problem...");
             }
             else {
-                cout << "You made it through the door... " << endl;
+                System.out.println("You made it through the door... ");
             }
-            return door_2_locked;
+            return door2Locked;
         }
         else {
-            cout << "You made it through the door... " << endl;
+            System.out.println("You made it through the door... ");
             return false;
         }
     }
 
     // handles when the character moves through a door
     public void handleEnterDoorCommand(ArrayList<String> command_words) {
-        String target_door;
+        String targetDoor;
 
         // checks if the character is in special location where they need 3 commands
-        if (current_location.equals(all_locations.containsKey("Room Full of Doors"))) {
-            if (command_words.size() < 3)
-            {
-                cout << "Enter what? Please specify a door.\n";
+        if (currentLocation.equals(allLocations.containsKey("Room Full of Doors"))) {
+            if (command_words.size() < 3) {
+                System.out.println("Enter what? Please specify a door.\n");
                 return;
             }
 
-            target_door = command_words[1];
-            for (int i = 2; i < command_words.size(); ++i)
-            {
-                target_door += " " + command_words[i];
+            targetDoor = command_words[1];
+            for (int i = 2; i < command_words.size(); ++i) {
+                targetDoor += " " + command_words[i];
             }
         }
 
         // sets the door to door_1 to make sure it's not locked
-        else if (current_location.equals(all_locations.containsKey("Return to Above Ground")))
-        {
-            target_door = "door_1";
+        else if (currentLocation.equals(allLocations.containsKey("Return to Above Ground"))) {
+            targetDoor = "door1";
         }
 
         // otherwise set to door to handle player entering unlabeled door
-        else
-        {
-            target_door = "door";
+        else {
+            targetDoor = "door";
         }
 
         // if the door a valid door exit
-        if (door_map.containsValue(target_door))
-        {
+        if (doorMap.containsValue(targetDoor)) {
             // if the door isn't locked
-            String exit_key = door_map.at(target_door);
-            if (!isDoorLocked(exit_key))
-            {
+            String exit_key = doorMap.at(targetDoor);
+            if (!isDoorLocked(exit_key)) {
                 movePlayer(exit_key);
             }
         }
-        else
-        {
-            cout << "The door '" << target_door << "' does not exist.\n";
+        else {
+            System.out.println("The door '" + targetDoor + "' does not exist.\n");
         }
     }
 
     // Checks if a string is an item
-    boolean isItem(string item_name)
-    {
-        auto it = all_items->find(item_name);
-        return (it != all_items->end());
-    }
+    public boolean isItem(String itemName) { return allItems.containsKey(itemName); }
 
     // finds the item by it's name, if the item is found, returns the item
-    Item findItemByName(string item_name)
-    {
+    public Item findItemByName(string item_name) {
         auto it = all_items->find(item_name);
         if (it != all_items->end())
         {
@@ -394,7 +364,7 @@ public class Action {
     // finds the character by it's name, if the character is found, returns the character
     Character findCharacterByName(String character_name)
     {
-        auto it = all_characters->find(character_name);
+        auto it = all_characters.find(characterName);
         if (it != all_characters->end())
         {
             return it->second;
@@ -463,20 +433,20 @@ public class Action {
     }
 
     // handles follow character action
-    void followCharacter(String direction, String character_name)
+    void followCharacter(String direction, String characterName)
     {
-        if (isCharacter(character_name))
+        if (isCharacter(characterName))
         {
-            Character character = findCharacterByName(character_name);
-            if (current_location->hasCharacter(character_name) && character.hasAction(direction))
+            Character character = findCharacterByName(characterName);
+            if (currentLocation.hasCharacter(characterName) && character.hasAction(direction))
             {
-                cout << "You started following " << character_name << "... This seems to be a short-cut... " << endl;
+                System.out.println("You started following " + characterName + "... This seems to be a short-cut... ");
 
                 movePlayer(direction);
             }
-            else if (!current_location->hasCharacter(character_name))
+            else if (!currentLocation.hasCharacter(characterName))
             {
-                cout << "The " << character_name << " is not in the " << current_location->getName() << "." << endl;
+                System.out.println("The " + characterName + " is not in the " + currentLocation.getName() << "." );
             }
             else
             {
@@ -492,7 +462,7 @@ public class Action {
     // add the achievement to the achievement set if it doesn't already have it
     void addAchievement(String achievement)
     {
-        if (achievement.empty())
+        if (achievement.isEmpty())
         {
             return;
         }
@@ -646,6 +616,7 @@ public class Action {
             cout << "There is no " << action_words[1] << " in " << current_location->getName() << "." << endl;
         }
         else {
+            System.out.println();
             cout << "Cannot " << action_words[0] << " in " << current_location->getName() << endl;
         }
     }

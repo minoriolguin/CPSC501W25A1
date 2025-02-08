@@ -141,8 +141,8 @@ public class Control {
             return null;
         }
 
-        if (isExitCommand(words.getFirst())) {
-            if (words.getFirst().equals("exit") || words.getFirst().equals("q")) {
+        if (isExitCommand(words.get(0))) {
+            if (words.get(0).equals("exit") || words.get(0).equals("q")) {
                 validatedWords.add("exit");
             } else {
                 validatedWords.add("quit");
@@ -196,6 +196,6 @@ public class Control {
     boolean confirmQuitGame(String input)
     {
         ArrayList<String> words = splitIntoWords(input);
-        return isConfirmCommand(words.getFirst());
+        return isConfirmCommand(words.get(0));
     }
 }

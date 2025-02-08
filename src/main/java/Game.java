@@ -23,14 +23,15 @@ class Game {
     private Scanner scanner = new Scanner(System.in);
 
     // files to load characters, items, actions and locations
-    private final String charactersFile = "characters.txt";
-    private final String itemsFile = "items.txt";
-    private final String actionsFile = "actions.txt";
-    private final String locationsFile = "locations.txt";
+    private final String charactersFile = "../resources/characters.txt";
+    private final String itemsFile = "../resources/items.txt";
+    private final String actionsFile = "../resources/actions.txt";
+    private final String locationsFile = "../resources/locations.txt";
 
     public Game() {
         isRunning = false;
         stepsToComplete = 0;
+        control = new Control();
     }
 
     boolean getIsRunning() { return isRunning; }
@@ -146,6 +147,9 @@ class Game {
             ArrayList<String> itemList = new ArrayList<>(Arrays.asList(parts[5].split(",")));
 
             Location location = new Location(name, description, exitMap, conditionMap);
+            if (location.getName().equals("Riverbank")) {
+                this.startingLocation = location;
+            }
 
             for (String item : itemList) {
                 if (!item.isEmpty()) location.addItem(item);
@@ -202,23 +206,23 @@ class Game {
             {
                 continue;
             }
-            if (actionWords.getFirst().equals("invalid"))
+            if (actionWords.get(0).equals("invalid"))
             {
                 System.out.println("I don't understand that command.");
                 continue;
             }
 
-            if (actionWords.getFirst().equals("exit")|| actionWords.getFirst().equals("quit"))
+            if (actionWords.get(0).equals("exit")|| actionWords.get(0).equals("quit"))
             {
-                endGame(actionWords.getFirst());
+                endGame(actionWords.get(0));
                 continue;
             }
 
-            if (control.isMovementCommand(actionWords.getFirst()))
+            if (control.isMovementCommand(actionWords.get(0)))
             {
-                action.movePlayer(actionWords.getFirst());
+                action.movePlayer(actionWords.get(0));
             }
-            else if (actionWords.getFirst().equals("enter"))
+            else if (actionWords.get(0).equals("enter"))
             {
                 action.handleEnterDoorCommand(actionWords);
             }

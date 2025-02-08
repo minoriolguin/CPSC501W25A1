@@ -425,9 +425,9 @@ public class Action {
                     addAchievement(item.getAchievement());
                 }
             } else if ((actionWords.get(0).equals("turn on") || actionWords.get(0).equals("turn off")) && getCurrentLocation().hasItem("lamp")) {
-                if (lampIsOn && actionWords.getFirst().equals("turn on")) {
+                if (lampIsOn && actionWords.get(0).equals("turn on")) {
                     System.out.println("The lamp is already on!");
-                } else if (!lampIsOn && actionWords.getFirst().equals("turn off")) {
+                } else if (!lampIsOn && actionWords.get(0).equals("turn off")) {
                     System.out.println("The lamp is already off!");
                 } else {
                     toggleLight();
@@ -439,7 +439,7 @@ public class Action {
         } else if (actionWords.get(0).equals("help") || actionWords.get(0).equals("h")) {
             displayHelp();
         } else if (actionWords.size() == 1) {
-            System.out.println("You need to enter an item after " + actionWords.getFirst() + " to " + actionWords.getFirst() + " it.");
+            System.out.println("You need to enter an item after " + actionWords.get(0) + " to " + actionWords.get(0) + " it.");
         } else if (actionWords.get(0).equals("use") || actionWords.get(0).equals("wear") || actionWords.get(0).equals("take off")) {
             if (actionWords.get(1).equals("flamingo")) {
                 useFlamingo(actionWords.get(1));
@@ -483,7 +483,7 @@ public class Action {
             System.out.println("There is no " + actionWords.get(1) + " in " + getCurrentLocation().getName() + ".");
         } else {
             System.out.println("Cannot ");
-            System.out.println("Cannot " + actionWords.getFirst() + " in " + getCurrentLocation().getName());
+            System.out.println("Cannot " + actionWords.get(0) + " in " + getCurrentLocation().getName());
         }
     }
 }

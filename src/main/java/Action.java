@@ -20,11 +20,11 @@ public class Action {
             "door", "door");
 
     // validation vectors
-    ArrayList<String> validDirections;
+//    ArrayList<String> validDirections;
     List<String> validYes = Arrays.asList("yes", "y");
     // set of strings representing achievements that can be earned
     Set<String> achievements;
-    // counters and bools
+    // counters and booleans
     int counter = 0;
     boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
     boolean door1Locked = true, door2Locked = true;
@@ -56,8 +56,8 @@ public class Action {
 
     // single line getters
     Location getCurrentLocation() { return this.currentLocation; }
-    boolean getLocationChanged() { return this.locationChanged; }
-    boolean getLampOn() { return this.lampIsOn; }
+//    boolean getLocationChanged() { return this.locationChanged; }
+//    boolean getLampOn() { return this.lampIsOn; }
     boolean getWin() { return this.win; }
 
     // set player wins
@@ -117,10 +117,14 @@ public class Action {
                 if (playerInventory.hasItem(allItems.get("gold key")))
                 {
                     playerWins();
-                    System.out.println("\n\nYou rub your eyes, was it really that dark down there. "
-                            + "You crawl up through the small tunnel and breathe the fresh air, "
-                            + "feel the warm sunlight and jump for joy! You find yourself back on "
-                            + "the riverbank. That wasn't just a dream, was it?\n");
+                    System.out.println("""
+                            
+                            
+                            You rub your eyes, was it really that dark down there. \
+                            You crawl up through the small tunnel and breathe the fresh air, \
+                            feel the warm sunlight and jump for joy! You find yourself back on \
+                            the riverbank. That wasn't just a dream, was it?
+                            """);
                     return;
                 }
             }
@@ -212,7 +216,7 @@ public class Action {
     // handles when the player enters 'take' item
     public void takeItem(Item item) {
         // checks if the item is in the current location
-        if (currentLocation.hasItem(item.getName())) {
+        if (currentLocation.hasItem(item.getName()) && isItem(item.getName())) {
             // tries to put item in play inventory
             boolean itemTaken = playerInventory.addItem(item);
             // if successful
@@ -234,7 +238,7 @@ public class Action {
 
     // removes item from players inventory if player enters 'drop'
     public void dropItem(String itemName) {
-        if (playerInventory.hasItem(allItems.get(itemName))) {
+        if (playerInventory.hasItem(allItems.get(itemName)) && isItem(itemName)) {
             // removes the item from player inventory if it is there and adds to current location
             playerInventory.removeItem(allItems.get(itemName), "drop");
             currentLocation.addItem(itemName);

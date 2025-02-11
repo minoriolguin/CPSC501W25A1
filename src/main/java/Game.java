@@ -23,10 +23,10 @@ class Game {
     private Scanner scanner = new Scanner(System.in);
 
     // files to load characters, items, actions and locations
-    private final String charactersFile = "../resources/characters.txt";
-    private final String itemsFile = "../resources/items.txt";
-    private final String actionsFile = "../resources/actions.txt";
-    private final String locationsFile = "../resources/locations.txt";
+    private final String charactersFile = "./characters.txt";
+    private final String itemsFile = "./items.txt";
+    private final String actionsFile = "./actions.txt";
+    private final String locationsFile = "./locations.txt";
 
     public Game() {
         isRunning = false;
@@ -117,12 +117,13 @@ class Game {
     public void initializeLocations() throws FileNotFoundException {
         Scanner scanner = new Scanner(new FileReader(locationsFile));
 
-        while (scanner.hasNextLine()) {
+        do {
             String line = scanner.nextLine().trim();
+
             if (line.isEmpty() || line.startsWith("#")) continue;
 
             String[] parts = line.split("\\|");
-            if (parts.length < 6) continue;
+            if (parts.length < 3) continue;
 
             String name = parts[0];
             String description = parts[1].replace("\\n", "\n");
@@ -136,17 +137,30 @@ class Game {
             }
 
             HashMap<String, String> conditionMap = new HashMap<>();
-            for (String condition : parts[3].split(",")) {
-                String[] keyValue = condition.split("=");
-                if (keyValue.length == 2) {
-                    conditionMap.put(keyValue[0], keyValue[1]);
+            if (parts.length > 3 && !parts[3].trim().isEmpty()) {
+                for (String condition : parts[3].split(",")) {
+                    String[] keyValue = condition.split("=");
+                    if (keyValue.length == 2) {
+                        conditionMap.put(keyValue[0], keyValue[1]);
+                    }
                 }
             }
 
-            ArrayList<String> characterList = new ArrayList<>(Arrays.asList(parts[4].split(",")));
-            ArrayList<String> itemList = new ArrayList<>(Arrays.asList(parts[5].split(",")));
+
+            // process character list if field exists
+            ArrayList<String> characterList = new ArrayList<>();
+            if (parts.length > 4 && !parts[4].trim().isEmpty()) {
+                characterList = new ArrayList<>(Arrays.asList(parts[4].split(",")));
+            }
+
+            // process item list if field exists
+            ArrayList<String> itemList = new ArrayList<>();
+            if (parts.length > 5 && !parts[5].trim().isEmpty()) {
+                itemList = new ArrayList<>(Arrays.asList(parts[5].split(",")));
+            }
 
             Location location = new Location(name, description, exitMap, conditionMap);
+
             if (location.getName().equals("Riverbank")) {
                 this.startingLocation = location;
             }
@@ -160,7 +174,8 @@ class Game {
             }
 
             locations.add(location);
-        }
+
+        } while (scanner.hasNextLine());
         scanner.close();
     }
 

@@ -5,7 +5,10 @@ I chose to translate this code to Java for this project because I wanted to make
 to my game and I feel more comfortable writing unit test in JUnit. I also have some more familiarity with 
 data structures in Java than in C++. </p>
 
-## Refactoring 1: 
+## Refactoring 1: Encapsulate Field and Encapsulate Collection
+### SHA: 4397b92625f45d0306be1a3d6a3fec2a16721330
+### Branch: refactoring-1-encapsulate-field
+### Classes Affected: Action.java
 <p> The code that was modified was a series of global variables and collections, lines 13-33. They were originally made as default package-private, 
 without an access modifier of private and without getters and setters which violated field encapsulation principles. The refactoring
 took place in the Action.java file and consisted of 14 global variables being changed from package-private to private as they do not

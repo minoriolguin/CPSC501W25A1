@@ -9,7 +9,6 @@ class Game {
     // private variables
     private boolean isRunning;
     private boolean locationChanged;
-    private final String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
     private Location startingLocation;
     private int stepsToComplete;
     private ArrayList<Location> locations = new ArrayList<>();
@@ -23,10 +22,10 @@ class Game {
     private Scanner scanner = new Scanner(System.in);
 
     // files to load characters, items, actions and locations
-    private final String charactersFile = "./characters.txt";
-    private final String itemsFile = "./items.txt";
-    private final String actionsFile = "./actions.txt";
-    private final String locationsFile = "./locations.txt";
+    private final String charactersFile = "target/classes/characters.txt";
+    private final String itemsFile = "target/classes/items.txt";
+    private final String actionsFile = "target/classes/actions.txt";
+    private final String locationsFile = "target/classes/locations.txt";
 
     public Game() {
         isRunning = false;
@@ -46,6 +45,8 @@ class Game {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        System.out.println("debug starting location: " + startingLocation);
 
         action = new Action(locations, startingLocation, characters, items, inventory);
     }
@@ -181,21 +182,27 @@ class Game {
 
     void displayInstructions()
     {
-        String enter;
         System.out.println(
-                "******** Welcome to Alice's Adventures in Wonderland! ********\n"
-                        + "\nInstructions: This game expects input in 1-3 word combinations, you can enter "
-                        + "north, or n for north, this also applies to, east, south and west. "
-                        + "For northeast, you can enter northeast or ne. Capital and lowercase"
-                        + "letters are read as the same thing. Additional commands include, inventory, "
-                        + "take, drop, eat, wear, follow, use and talk to. To end the game at any point "
-                        + "type 'exit', 'quit' or 'q'. Enter 'help' or 'h' at any point you find yourself "
-                        + "stuck in the game for a list of directions. Once the game begins, you will receive a short"
-                        + "description on where you are.\n\nGoal: Your goal is to explore Wonderland as Alice to reach the finish line. "
-                        + "First enter Wonderland to meet character and find the golden key."
-                        + "The golden key is hidden somewhere in Wonderland and you need it to get back to above "
-                        + "ground and win the game. You can earn achievements as you play the "
-                        + "game by interacting with characters in Wonderland.\n\nPress enter to start the game.\n");
+                """
+                        ******** Welcome to Alice's Adventures in Wonderland! ********
+                        
+                        Instructions: This game expects input in 1-3 word combinations, you can enter \
+                        north, or n for north, this also applies to, east, south and west. \
+                        For northeast, you can enter northeast or ne. Capital and lowercase\
+                        letters are read as the same thing. Additional commands include, inventory, \
+                        take, drop, eat, wear, follow, use and talk to. To end the game at any point \
+                        type 'exit', 'quit' or 'q'. Enter 'help' or 'h' at any point you find yourself \
+                        stuck in the game for a list of directions. Once the game begins, you will receive a short\
+                        description on where you are.
+                        
+                        Goal: Your goal is to explore Wonderland as Alice to reach the finish line. \
+                        First enter Wonderland to meet character and find the golden key.\
+                        The golden key is hidden somewhere in Wonderland and you need it to get back to above \
+                        ground and win the game. You can earn achievements as you play the \
+                        game by interacting with characters in Wonderland.
+                        
+                        Press enter to start the game.
+                        """);
         scanner.nextLine();
         System.out.println("\n******** Welcome to Alice's Adventures in Wonderland! ********\n");
     }
@@ -217,10 +224,7 @@ class Game {
 
             ArrayList<String> actionWords = control.validateAndParseInput(input);
             System.out.println();
-            if (actionWords.isEmpty())
-            {
-                continue;
-            }
+            if (actionWords.isEmpty() || actionWords == null) continue;
             if (actionWords.get(0).equals("invalid"))
             {
                 System.out.println("I don't understand that command.");
@@ -247,6 +251,7 @@ class Game {
             }
             if (action.getWin())
             {
+                String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
                 System.out.println("Steps to Complete Game: "
                         + stepsToComplete + "\n\n"
                         + winMessage + "\n");
@@ -269,6 +274,7 @@ class Game {
                 setIsRunning(false);
                 action.displayAchievements();
                 System.out.println("The end!");
+                scanner.close();
             }
             else {
                 System.out.println("... resuming game play ...");
@@ -278,6 +284,7 @@ class Game {
             setIsRunning(false);
             action.displayAchievements();
             System.out.println("The end!");
+            scanner.close();
         }
     }
 
@@ -285,4 +292,4 @@ class Game {
         Game wonderland = new Game();
         wonderland.play();
     }
-};
+}

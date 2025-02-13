@@ -28,7 +28,7 @@ public class Inventory {
             System.out.println("Your inventory is full, please drop an item to take the " + item.getName() + ".");
         }
         else {
-            System.out.println("The " + item.getName() + " is not a takeable item.");
+            System.out.println("The " + item.getName() + " is not an item that you can take.");
         }
         return itemAdded;
     }

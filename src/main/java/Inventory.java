@@ -6,14 +6,16 @@ import java.util.ArrayList;
 public class Inventory {
     // private variables
     private ArrayList<Item> inventoryItems;
-    private final int MAX_SIZE = 5;
 
-    // default constructor
-    Inventory() {}
+    // constructor
+    Inventory() {
+        inventoryItems = new ArrayList<>();
+    }
 
     // returns if the inventory is full
     public boolean isFull()
     {
+        int MAX_SIZE = 5;
         return inventoryItems.size() >= MAX_SIZE;
     }
 
@@ -34,14 +36,14 @@ public class Inventory {
     }
 
     // removes item from inventory
-    public void removeItem(Item item, String current_action) {
-        if (current_action.equals("drop")) {
+    public void removeItem(Item item, String currentAction) {
+        if (currentAction.equals("drop")) {
             if (hasItem(item) && item.isItemAction("drop")) {
                 inventoryItems.remove(item);
                 System.out.println( "The " + item.getName() + " has been removed from your inventory.");
             }
         }
-        else if (current_action.equals("eat")) {
+        else if (currentAction.equals("eat")) {
             if (hasItem(item) && item.isItemAction("eat")) {
                 inventoryItems.remove(item);
                 System.out.println("You ate the " + item.getName() + ".");

@@ -10,27 +10,26 @@ public class Action {
     private Location currentLocation;
 
     // location, character, items and door maps
-    Map<String, Location> allLocations = new HashMap<>();
-    Map<String, Character> allCharacters;
-    Map<String, Item> allItems;
-    Map<String, String> doorMap = Map.of(
+    private Map<String, Location> allLocations = new HashMap<>();
+    private Map<String, Character> allCharacters = new HashMap<>();
+    private Map<String, Item> allItems = new HashMap<>();
+    private Map<String, String> doorMap = Map.of(
             "door 1", "door1",
             "door 2", "door2",
             "door 3", "door3",
             "door", "door");
 
     // validation vectors
-//    ArrayList<String> validDirections;
-    List<String> validYes = Arrays.asList("yes", "y");
+    private List<String> validYes = Arrays.asList("yes", "y");
     // set of strings representing achievements that can be earned
-    Set<String> achievements;
+    private Set<String> achievements;
     // counters and booleans
-    int counter = 0;
-    boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
-    boolean door1Locked = true, door2Locked = true;
-    boolean receivedSpecialMessage = false;
+    private int counter = 0;
+    private boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
+    private boolean door1Locked = true, door2Locked = true;
+    private boolean receivedSpecialMessage = false;
 
-    Scanner scanner;
+    private Scanner scanner;
 
     // Constructor for action
     public Action(
@@ -56,9 +55,15 @@ public class Action {
 
     // single line getters
     Location getCurrentLocation() { return this.currentLocation; }
-//    boolean getLocationChanged() { return this.locationChanged; }
-//    boolean getLampOn() { return this.lampIsOn; }
+    boolean getLocationChanged() { return this.locationChanged; }
+    boolean getLampISOn() { return this.lampIsOn; }
     boolean getWin() { return this.win; }
+    boolean getHatIsOn() { return this.hatIsOn; }
+    boolean getDoor1Locked() { return this.door1Locked; }
+    boolean getDoor2Locked() { return this.door2Locked; }
+    boolean getReceivedSpecialMessage() { return this.receivedSpecialMessage; }
+    int getCounter() { return this.counter; }
+    Set<String> getAchievements() { return this.achievements; }
 
     // set player wins
     public void playerWins() { this.win = true; }
@@ -69,6 +74,12 @@ public class Action {
 
     // setter for location changed
     public void setLocationChanged(boolean locationChanged) { this.locationChanged = locationChanged; }
+
+    // Other setters
+    public void setCounter(int counter) { this.counter++; }
+    public void setLampIsOn(boolean lampIsOn) { this.lampIsOn = lampIsOn; }
+    public void setHatIsOn(boolean hatIsOn) { this.hatIsOn = hatIsOn; }
+    public void setReceivedSpecialMessage(boolean receivedSpecialMessage) { this.receivedSpecialMessage = receivedSpecialMessage; }
 
     // method for auto transitions, when a player is transitioned without entering a command
     public void autoTransitionTo(Location nextLocation)
@@ -118,8 +129,6 @@ public class Action {
                 {
                     playerWins();
                     System.out.println("""
-                            
-                            
                             You rub your eyes, was it really that dark down there. \
                             You crawl up through the small tunnel and breathe the fresh air, \
                             feel the warm sunlight and jump for joy! You find yourself back on \
@@ -286,7 +295,7 @@ public class Action {
     // handles if player enters 'wear' item
     public void wearHat(String itemName) {
         if (playerInventory.hasItem(allItems.get(itemName)) && allItems.get(itemName).isWearable()) {
-            if (hatIsOn) {
+            if (getHatIsOn()) {
                 System.out.println("You are already wearing the hat.");
             } else {
                 playerInventory.removeItem(allItems.get(itemName), "drop");
@@ -303,7 +312,7 @@ public class Action {
         if (hatIsOn && !playerInventory.isFull()) {
             playerInventory.addItem(allItems.get(itemName));
             System.out.println("You take off the hat and put it in your inventory.");
-        } else if (hatIsOn && playerInventory.isFull()) {
+        } else if (getHatIsOn() && playerInventory.isFull()) {
             System.out.println("Your inventory is full, please remove an item to take off the hat and place it in your inventory.");
         } else if (!hatIsOn) {
             System.out.println("You are not wearing a hat, silly.");
@@ -450,17 +459,17 @@ public class Action {
             } else if (actionWords.get(1).equals("hat")) {
                 switch (actionWords.get(0)) {
                     case "wear" -> {
-                        if (!hatIsOn) {
+                        if (!getHatIsOn()) {
                             wearHat(actionWords.get(1));
                         }
                     }
                     case "take off" -> {
-                        if (hatIsOn) {
+                        if (getHatIsOn()) {
                             takeOffHat(actionWords.get(1));
                         }
                     }
                     case "use" -> {
-                        if (hatIsOn) {
+                        if (getHatIsOn()) {
                             takeOffHat(actionWords.get(1));
                         } else {
                             wearHat(actionWords.get(1));

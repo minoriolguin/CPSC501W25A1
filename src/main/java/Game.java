@@ -11,7 +11,7 @@ class Game {
     private boolean locationChanged;
     private Location startingLocation;
     private int stepsToComplete;
-    private ArrayList<Location> locations = new ArrayList<>();
+    private Set<Location> locations = new HashSet<>();
     private HashMap<String, Character> characters = new HashMap<>();
     private HashMap<String, Item> items = new HashMap<>();
     private Set<String> parsedActions = new HashSet<>();
@@ -149,15 +149,15 @@ class Game {
 
 
             // process character list if field exists
-            ArrayList<String> characterList = new ArrayList<>();
+            Set<String> characterList = new HashSet<>();
             if (parts.length > 4 && !parts[4].trim().isEmpty()) {
-                characterList = new ArrayList<>(Arrays.asList(parts[4].split(",")));
+                characterList = new HashSet<>(Arrays.asList(parts[4].split(",")));
             }
 
             // process item list if field exists
-            ArrayList<String> itemList = new ArrayList<>();
+            Set<String> itemList = new HashSet<>();
             if (parts.length > 5 && !parts[5].trim().isEmpty()) {
-                itemList = new ArrayList<>(Arrays.asList(parts[5].split(",")));
+                itemList = new HashSet<>(Arrays.asList(parts[5].split(",")));
             }
 
             Location location = new Location(name, description, exitMap, conditionMap);

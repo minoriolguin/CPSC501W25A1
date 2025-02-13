@@ -1,9 +1,7 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,7 +9,7 @@ public class ActionTest {
     Action action;
     Location startLocation;
     Location location;
-    ArrayList<Location> locationsList;
+    Set<Location> locationsList;
     ArrayList<String> dialogueList;
     ArrayList<String> actionList;
     Map<String, String> exitMap;
@@ -44,7 +42,7 @@ public class ActionTest {
         // Initialize test locations
         startLocation = new Location("Start", "Starting location for test", exitMap, null);
         location = new Location("Place", "A place for testing.", exitMap, null);
-        locationsList = new ArrayList<>();
+        locationsList = new HashSet<>();
         locationsList.add(startLocation);
         locationsList.add(location);
 

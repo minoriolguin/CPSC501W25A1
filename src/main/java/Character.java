@@ -79,7 +79,7 @@ public class Character {
     // checks if the character has a certain item
     boolean hasItem(String item_name)
     {
-        return characterItem.getName() == item_name;
+        return characterItem.getName().equals(item_name);
     }
 
     // Add a dialogue to a characters dialogue vector

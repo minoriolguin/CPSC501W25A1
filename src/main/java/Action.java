@@ -88,7 +88,7 @@ public class Action {
     public void displayHelp() {
         Map<String, String> exits = currentLocation.exits;
 
-        System.out.println("Help: try going in one of the following directions\\n");
+        System.out.println("Help: try going in one of the following directions\n");
         for (String exit : exits.keySet())
         {
             System.out.println("- " + exit);
@@ -412,6 +412,10 @@ public class Action {
         System.out.println();
     }
 
+
+    /*  Refactoring: Extract method
+    *   Smell: Long code
+    *   Why? Because this is a really long method that consists of 80 lines of code. */
     // Takes input as vector<string> matches the action words to an above method and calls it
     public void doAction(ArrayList<String> actionWords) {
         if ((getCurrentLocation().hasItem(actionWords.get(1))) && actionWords.size() > 1) {
@@ -425,7 +429,7 @@ public class Action {
                     addAchievement(item.getAchievement());
                 }
             } else if ((actionWords.get(0).equals("turn on") || actionWords.get(0).equals("turn off")) && getCurrentLocation().hasItem("lamp")) {
-                if (lampIsOn && actionWords.get(0).equals("turn on")) {
+                if (lampIsOn && actionWords.getFirst().equals("turn on")) {
                     System.out.println("The lamp is already on!");
                 } else if (!lampIsOn && actionWords.get(0).equals("turn off")) {
                     System.out.println("The lamp is already off!");

@@ -33,7 +33,7 @@ public class Action {
 
     // Constructor for action
     public Action(
-            List<Location> locations,
+            Set<Location> locations,
             Location startLocation,
             Map<String, Character> characters,
             Map<String, Item> items,

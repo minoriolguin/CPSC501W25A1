@@ -1,3 +1,5 @@
+import core.Inventory;
+import core.Item;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +18,7 @@ public class InventoryTest {
         itemActions = new ArrayList<>();
         itemActions.add("take");
         itemActions.add("drop");
-        testItem = new Item("Test Item", "This is an item for testing.", null, itemActions);
+        testItem = new Item("Test core.Item", "This is an item for testing.", null, itemActions);
     }
 
     @Test

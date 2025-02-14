@@ -33,7 +33,7 @@ Refactoring steps for Encapsulate Collection from Refactoring Guru:
 2. Assign an empty collection to the field as the initial value if this isn’t done in the class constructor.
 3. Find the calls of the collection field setter. Change the setter so that it uses operations for adding and deleting elements, 
 or make these operations call client code.
-4. Note that setters can be used only to replace all collection elements with other ones. Therefore it may be advisable to change 
+4. Note that setters can be used only to replace all collection elements with other ones. Therefore, it may be advisable to change 
 the setter name (Rename Method) to replace.
 5. Find all calls of the collection getter after which the collection is changed. Change the code so that it uses your new methods 
 for adding and deleting elements from the collection.
@@ -87,7 +87,7 @@ The steps followed were similar to the steps on refactoring guru (https://refact
 2. Assign an empty collection to the field as the initial value if this isn’t done in the class constructor.
 3. Find the calls of the collection field setter. Change the setter so that it uses operations for adding and deleting elements, 
 or make these operations call client code.
-4. Note that setters can be used only to replace all collection elements with other ones. Therefore it may be advisable to change 
+4. Note that setters can be used only to replace all collection elements with other ones. Therefore, it may be advisable to change 
 the setter name (Rename Method) to replace.
 5. Find all calls of the collection getter after which the collection is changed. Change the code so that it uses your new methods 
 for adding and deleting elements from the collection.
@@ -110,11 +110,153 @@ difference between ArrayLists and Sets. </p>
 that have been refactored from ArrayLists to Sets. This prevents accidental duplications that can lead to errors or incorrect information.
 This also shows the programmer that is reading the code that the values must be unique. </p>
 
-<p> Through doing this refactoring, I noticed duplicated code which I think will lead to an extracted Validator class and potentially a GameState
-class. The reason I noticed this was because there was multiple maps that were being used for looking up values, and this seems unecessary, I think 
-the changes I made in commit b265edbe will end up in a validator class. </p>
+<p> Through doing this refactoring, I noticed the duplicated code which I think will lead to an extracted Validator class and potentially a GameState
+class. The reason I noticed this was because there were multiple maps that were being used for looking up values in different classes, and this seemed
+unecessary, I think the changes I made in commit b265edbe will end up in a validator class. </p>
 
-## Refactoring 3:
+## Refactoring 3: Extract Method
+#### SHA: fa41b1c9348cc833150f65e10ba65aa1e2c6fd8f
+#### Branch: refactoring-3-extract-method
+#### Classes Affected: Action.java, ActionTest.java
+
+<p> The code in Action.java was altered, specifically the method movePlayer() (lines 110-153). This method not only moves the player, 
+but it also checks if the player met the winning conditions and also checks if the location exists and if it's a valid move and updates 
+current location to the next location. </p>
+
+<p> This issue falls under the "bad code smell" of Long Method (https://refactoring.guru/smells/long-method). The reason is this method contains 
+too many lines of code. On Refactoring Guru they mention any method over ten lines of code may need to be reassessed 👀 (maybe don't count the length 
+of my methods). This means the method name will be more associated with what the method does, it will be easier to maintain as it won't be doing so many
+different tasks, and hopefully after the refactoring it will even be ✨testable✨. </p>
+
+<p> The refactoring that was applied was "Extract Method" found under "Composing Methods" (https://refactoring.guru/extract-method). 
+I followed the steps provided on Refactoring Guru (https://refactoring.guru/extract-method):
+
+1. Create a new method and name it in a way that makes its purpose self-evident.
+2. Copy the relevant code fragment to your new method. Delete the fragment from its old location and put a call for the new method there instead.
+3. Find all variables used in this code fragment. If they’re declared inside the fragment and not used outside of it, simply leave them 
+unchanged—they’ll become local variables for the new method.
+4. If the variables are declared prior to the code that you’re extracting, you will need to pass these variables to the parameters of your 
+new method in order to use the values previously contained in them. Sometimes it’s easier to get rid of these variables by resorting to Replace Temp with Query.
+5. If you see that a local variable changes in your extracted code in some way, this may mean that this changed value will be needed later in your main method. 
+Double-check! And if this is indeed the case, return the value of this variable to the main method to keep everything functioning.
+
+Overall, the changes led to a simpler code that is more maintainable, and different tasks are more isolated and modular which aligns with object-oriented programming.
+</p>
+
+<p> The resulting code can be found in Action.java in lines 110- 162. The changes resulted in the creation of two new methods and the movePlayer method 
+calls the two new method, each of the methods are now about 10 lines in length. 
+
+Original: </p>
+```java 
+    // moves the player based on the command they enter
+    public void movePlayer(String direction)
+    {
+        if (currentLocation.hasExit(direction))
+        {
+            String nextLocationName = currentLocation.getExit(direction);
+
+            if (nextLocationName.equals("Rabbit Hole") && allLocations.containsKey(nextLocationName))
+            {
+                currentLocation = allLocations.get(nextLocationName);
+                currentLocation.displayDescription();
+
+                autoTransitionTo(allLocations.get("Room Full of Doors"));
+                return;
+            }
+
+            // special case of winning the game
+            if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
+            {
+                if (playerInventory.hasItem(allItems.get("gold key")))
+                {
+                    playerWins();
+                    System.out.println("""
+                            You rub your eyes, was it really that dark down there. \
+                            You crawl up through the small tunnel and breathe the fresh air, \
+                            feel the warm sunlight and jump for joy! You find yourself back on \
+                            the riverbank. That wasn't just a dream, was it?
+                            """);
+                    return;
+                }
+            }
+            
+            // if the location exists
+            if (allLocations.containsKey(nextLocationName)) {
+                currentLocation = allLocations.get(nextLocationName);
+                currentLocation.displayDescription();
+                setLocationChanged(true);
+            } else {
+                System.out.println("The destination '" + nextLocationName + "' does not exist!");
+                setLocationChanged(false);
+            }
+        } else {
+            System.out.println("You can't go that way.");
+        }
+    }
+```
+<p> Refactored: </p>
+
+```java 
+   // moves the player based on the command they enter
+    public void movePlayer(String direction)
+    {
+        String nextLocationName = currentLocation.getExit(direction);
+
+        if (!currentLocation.hasExit(direction)) {
+            System.out.println("You can't go that way.");
+            return;
+        }
+
+        if (checkWinCondition(nextLocationName)) {
+            return;
+        }
+
+        updateLocation(nextLocationName);
+    }
+
+    private boolean checkWinCondition(String nextLocationName) {
+        // special case of winning the game
+        if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
+        {
+            if (playerInventory.hasItem(allItems.get("gold key")))
+            {
+                playerWins();
+                System.out.println("""
+                            You rub your eyes, was it really that dark down there. \
+                            You crawl up through the small tunnel and breathe the fresh air, \
+                            feel the warm sunlight and jump for joy! You find yourself back on \
+                            the riverbank. That wasn't just a dream, was it?
+                            """);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void updateLocation(String nextLocationName) {
+        if (allLocations.containsKey(nextLocationName))
+        {
+            if (nextLocationName.equals("Rabbit Hole")) {
+                autoTransitionTo(allLocations.get("Room Full of Doors"));
+            }
+            currentLocation = allLocations.get(nextLocationName);
+            currentLocation.displayDescription();
+            setLocationChanged(true);
+        }
+         else {
+            System.out.println("The destination '" + nextLocationName + "' does not exist!");
+            setLocationChanged(false);
+        }
+
+    }
+```
+
+5. How was the code tested?
+6. Why is the code better structured after the refactoring?
+7. Does the result of the refactoring suggest or enable further refactorings?
+8. Use SHA numbers to cross-reference your code as you describe each refactoring. Also, note branch name the refactorings took place under.
+
+## Large Refactoring 1: 
 1. What code in which files was altered. (don’t include the full source, only the parts relevant to the refactoring).
 2. What needed to be improved? That is, what “bad code smell” was detected? Use the terminology found in the Fowler text.
 3. What refactoring was applied? What steps did you follow? Use the terminology and mechanics outlined in the Fowler text.
@@ -124,17 +266,7 @@ the changes I made in commit b265edbe will end up in a validator class. </p>
 7. Does the result of the refactoring suggest or enable further refactorings?
 8. Use SHA numbers to cross-reference your code as you describe each refactoring. Also, note branch name the refactorings took place under.
 
-## Refactoring 4:
-1. What code in which files was altered. (don’t include the full source, only the parts relevant to the refactoring).
-2. What needed to be improved? That is, what “bad code smell” was detected? Use the terminology found in the Fowler text.
-3. What refactoring was applied? What steps did you follow? Use the terminology and mechanics outlined in the Fowler text.
-4. What code in which files was the result of the refactoring.
-5. How was the code tested?
-6. Why is the code better structured after the refactoring?
-7. Does the result of the refactoring suggest or enable further refactorings?
-8. Use SHA numbers to cross-reference your code as you describe each refactoring. Also, note branch name the refactorings took place under.
-
-## Refactoring 5:
+## Large Refactoring 2:
 1. What code in which files was altered. (don’t include the full source, only the parts relevant to the refactoring).
 2. What needed to be improved? That is, what “bad code smell” was detected? Use the terminology found in the Fowler text.
 3. What refactoring was applied? What steps did you follow? Use the terminology and mechanics outlined in the Fowler text.

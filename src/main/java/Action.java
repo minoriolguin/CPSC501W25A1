@@ -143,16 +143,15 @@ public class Action {
     }
 
     private void updateLocation(String nextLocationName) {
-        currentLocation = allLocations.get(nextLocationName);
-        currentLocation.displayDescription();
+
         if (allLocations.containsKey(nextLocationName))
         {
-            if (nextLocationName.equals("Rabbit Hole")) {
-                autoTransitionTo(allLocations.get("Room Full of Doors"));
-            }
             currentLocation = allLocations.get(nextLocationName);
             currentLocation.displayDescription();
             setLocationChanged(true);
+            if (nextLocationName.equals("Rabbit Hole")) {
+                autoTransitionTo(allLocations.get("Room Full of Doors"));
+            }
         }
          else {
             System.out.println("The destination '" + nextLocationName + "' does not exist!");

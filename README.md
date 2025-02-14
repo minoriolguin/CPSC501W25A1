@@ -234,8 +234,6 @@ Original: </p>
     }
 
     private void updateLocation(String nextLocationName) {
-        currentLocation = allLocations.get(nextLocationName);
-        currentLocation.displayDescription();
         if (allLocations.containsKey(nextLocationName))
         {
             if (nextLocationName.equals("Rabbit Hole")) {

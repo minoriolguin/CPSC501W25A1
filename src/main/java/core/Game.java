@@ -1,9 +1,11 @@
+package core;
+
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.*;
 
 /*****************************************************************************
- * Game
+ * core.Game
  *****************************************************************************/
 class Game {
     // private variables
@@ -208,14 +210,14 @@ class Game {
     }
 
     public void play() {
-        // Game set-up
+        // core.Game set-up
         initializeWorld();
         setIsRunning(true);
         displayInstructions();
 
         action.getCurrentLocation().displayDescription();
 
-        // Game loop for state: playing
+        // core.Game loop for state: playing
         do
         {
             stepsToComplete++;
@@ -252,7 +254,7 @@ class Game {
             if (action.getWin())
             {
                 String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
-                System.out.println("Steps to Complete Game: "
+                System.out.println("Steps to Complete core.Game: "
                         + stepsToComplete + "\n\n"
                         + winMessage + "\n");
                 endGame("quit");

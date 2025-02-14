@@ -1,9 +1,19 @@
+package core;
+
 import actions.*;
+import actions.characters.FollowCharacterCommand;
+import actions.characters.TalkToCharacterCommand;
+import actions.display.DisplayInventoryCommand;
+import actions.display.HelpCommand;
+import actions.items.DropItemCommand;
+import actions.items.InspectItemCommand;
+import actions.items.TakeItemCommand;
+import actions.items.UseItemCommand;
 
 import java.util.*;
 
 /*****************************************************************************
- * Action
+ * core.Action
  *****************************************************************************/
 public class Action {
 
@@ -15,7 +25,7 @@ public class Action {
     private Map<String, Location> allLocations = new HashMap<>();
     private Map<String, Character> allCharacters = new HashMap<>();
     private Map<String, Item> allItems = new HashMap<>();
-    private Map<String, ActionCommand> commands = new HashMap<>();
+    private Map<String, Command> commands = new HashMap<>();
     private Map<String, String> doorMap = Map.of(
             "door 1", "door1",
             "door 2", "door2",
@@ -60,24 +70,28 @@ public class Action {
         commands.put("take", new TakeItemCommand());
         commands.put("pick", new TakeItemCommand());
         commands.put("use", new UseItemCommand());
-        commands.put("read", new InspectItemCommmand());
-        commands.put("Inspect", new InspectItemCommmand());
+        commands.put("read", new InspectItemCommand());
+        commands.put("Inspect", new InspectItemCommand());
         commands.put("drop", new DropItemCommand());
         commands.put("talk to", new TalkToCharacterCommand());
         commands.put("follow", new FollowCharacterCommand());
+        commands.put("help", new HelpCommand());
+        commands.put("h", new HelpCommand());
+        commands.put("inventory", new DisplayInventoryCommand());
+        commands.put("i", new DisplayInventoryCommand());
     }
 
     // single line getters
-    Location getCurrentLocation() { return this.currentLocation; }
-    boolean getLocationChanged() { return this.locationChanged; }
-    boolean getLampISOn() { return this.lampIsOn; }
-    boolean getWin() { return this.win; }
-    boolean getHatIsOn() { return this.hatIsOn; }
-    boolean getDoor1Locked() { return this.door1Locked; }
-    boolean getDoor2Locked() { return this.door2Locked; }
-    boolean getReceivedSpecialMessage() { return this.receivedSpecialMessage; }
-    int getCounter() { return this.counter; }
-    Set<String> getAchievements() { return this.achievements; }
+    public Location getCurrentLocation() { return this.currentLocation; }
+    public boolean getLocationChanged() { return this.locationChanged; }
+    public boolean getLampISOn() { return this.lampIsOn; }
+    public boolean getWin() { return this.win; }
+    public boolean getHatIsOn() { return this.hatIsOn; }
+    public boolean getDoor1Locked() { return this.door1Locked; }
+    public boolean getDoor2Locked() { return this.door2Locked; }
+    public boolean getReceivedSpecialMessage() { return this.receivedSpecialMessage; }
+    public int getCounter() { return this.counter; }
+    public Set<String> getAchievements() { return this.achievements; }
 
     // set player wins
     public void playerWins() { this.win = true; }
@@ -440,6 +454,10 @@ public class Action {
             }
         }
         System.out.println();
+    }
+
+    public void inspectItem(Item item) {
+        System.out.println(item.getDescription());
     }
 
     // Takes input as vector<string> matches the action words to an above method and calls it

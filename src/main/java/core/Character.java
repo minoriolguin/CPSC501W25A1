@@ -1,8 +1,9 @@
+package core;
 
 import java.util.ArrayList;
 
 /*****************************************************************************
- * Character
+ * core.Character
  *****************************************************************************/
 public class Character {
     // Private variables

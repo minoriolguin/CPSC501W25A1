@@ -1,8 +1,10 @@
+package core;
+
 import java.util.ArrayList;
 import java.util.Map;
 
 /*****************************************************************************
- * Location
+ * core.Location
  *****************************************************************************/
 public class Location {
 
@@ -41,7 +43,7 @@ public class Location {
         if (itemsInLocation.contains(itemName)) {
             return itemName;
         } else {
-            throw new IllegalArgumentException("Item " + itemName + " not found in this location.");
+            throw new IllegalArgumentException("core.Item " + itemName + " not found in this location.");
         }
     }
 

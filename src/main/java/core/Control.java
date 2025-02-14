@@ -1,7 +1,9 @@
+package core;
+
 import java.util.*;
 
 /*****************************************************************************
- * Control
+ * core.Control
  *****************************************************************************/
 public class Control {
     // validation vectors for movements, actions, exits, confirmations, and partial commands
@@ -131,7 +133,7 @@ public class Control {
     public boolean isPartialCommand(String input) { return partialCommands.contains(input); }
     public boolean isConfirmCommand(String input) { return confirmCommands.contains(input); }
 
-    // vaidates and parses the input, this is the method called in Game.cpp
+    // vaidates and parses the input, this is the method called in core.Game.cpp
     public ArrayList<String> validateAndParseInput(String input) {
         ArrayList<String> words = splitIntoWords(input);
         ArrayList<String> validatedWords = new ArrayList<>();

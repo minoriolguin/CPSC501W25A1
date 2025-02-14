@@ -23,7 +23,7 @@ public class Control {
     String Gryphon = "Gryphon";
 
     // Default constructor
-    Control() {
+    public Control() {
         initializeMovementCommands();
         initializeConfirmCommands();
         initializeCharacterMap();

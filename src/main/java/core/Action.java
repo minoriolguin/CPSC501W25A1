@@ -13,7 +13,7 @@ import actions.items.UseItemCommand;
 import java.util.*;
 
 /*****************************************************************************
- * core.Action
+ * Action
  *****************************************************************************/
 public class Action {
 
@@ -25,7 +25,10 @@ public class Action {
     private Map<String, Location> allLocations = new HashMap<>();
     private Map<String, Character> allCharacters = new HashMap<>();
     private Map<String, Item> allItems = new HashMap<>();
-    private Map<String, Command> commands = new HashMap<>();
+    private Map<String, Command<Item>> itemCommands = new HashMap<>();
+    private Map<String, Command<String>> stringCommands = new HashMap<>();
+    private Map<String, Command<List<String>>> listCommands = new HashMap<>();
+    private Map<String, Command<Inventory>> inventoryCommands = new HashMap<>();
     private Map<String, String> doorMap = Map.of(
             "door 1", "door1",
             "door 2", "door2",
@@ -67,18 +70,18 @@ public class Action {
     }
 
     public void initializeCommandsMap() {
-        commands.put("take", new TakeItemCommand());
-        commands.put("pick", new TakeItemCommand());
-        commands.put("use", new UseItemCommand());
-        commands.put("read", new InspectItemCommand());
-        commands.put("Inspect", new InspectItemCommand());
-        commands.put("drop", new DropItemCommand());
-        commands.put("talk to", new TalkToCharacterCommand());
-        commands.put("follow", new FollowCharacterCommand());
-        commands.put("help", new HelpCommand());
-        commands.put("h", new HelpCommand());
-        commands.put("inventory", new DisplayInventoryCommand());
-        commands.put("i", new DisplayInventoryCommand());
+        itemCommands.put("take", new TakeItemCommand());
+        itemCommands.put("pick", new TakeItemCommand());
+        stringCommands.put("use", new UseItemCommand());
+        itemCommands.put("read", new InspectItemCommand());
+        itemCommands.put("Inspect", new InspectItemCommand());
+        stringCommands.put("drop", new DropItemCommand());
+        stringCommands.put("talk to", new TalkToCharacterCommand());
+        listCommands.put("follow", new FollowCharacterCommand());
+        listCommands.put("help", new HelpCommand());
+        listCommands.put("h", new HelpCommand());
+        inventoryCommands.put("inventory", new DisplayInventoryCommand());
+        inventoryCommands.put("i", new DisplayInventoryCommand());
     }
 
     // single line getters
@@ -92,6 +95,10 @@ public class Action {
     public boolean getReceivedSpecialMessage() { return this.receivedSpecialMessage; }
     public int getCounter() { return this.counter; }
     public Set<String> getAchievements() { return this.achievements; }
+    public Map<String, Command<Inventory>> getInventoryCommands() { return this.inventoryCommands; }
+    public Map<String, Command<Item>> getItemCommands() { return this.itemCommands; }
+    public Map<String, Command<List<String>>> getListCommands() { return this.listCommands; }
+    public Map<String, Command<String >> getStringCommands() { return this.stringCommands; }
 
     // set player wins
     public void playerWins() { this.win = true; }
@@ -359,6 +366,7 @@ public class Action {
     public void toggleLight() {
         lampIsOn = !lampIsOn;
         setDoor2Lock(!lampIsOn);
+        System.out.println("The lamp " + (lampIsOn ? " is now ON." : " is now OFF."));
     }
 
     // checks if the string entered is a valid character
@@ -460,78 +468,30 @@ public class Action {
         System.out.println(item.getDescription());
     }
 
+    public boolean isItem(Item item) {
+        if (item == null) return false;
+        return allItems.containsKey(item.getName());
+    }
+
     // Takes input as vector<string> matches the action words to an above method and calls it
     public void doAction(ArrayList<String> actionWords) {
-        if ((getCurrentLocation().hasItem(actionWords.get(1))) && actionWords.size() > 1) {
-            Item item = allItems.get(actionWords.get(1));
-            if ((actionWords.get(0).equals("read") || actionWords.get(0).equals("inspect"))) {
-                addAchievement(item.getAchievement());
-                System.out.println(item.getDescription());
-            } else if (actionWords.get(0).equals("take") || actionWords.get(0).equals("pick")) {
-                takeItem(item);
-                if (!actionWords.get(1).equals("hat") && !actionWords.get(1).equals("flamingo")) {
-                    addAchievement(item.getAchievement());
+        if (actionWords.isEmpty()) return;
+
+        String command = actionWords.get(0);
+
+        if (getInventoryCommands().containsKey(command)) {
+            inventoryCommands.get(command).execute(this, playerInventory);
+        } else if (actionWords.size() > 1) {
+            if (getStringCommands().containsKey(command)) {
+                stringCommands.get(command).execute(this, actionWords.get(1));
+            } else if (getItemCommands().containsKey(command)) {
+                Item item = allItems.get(actionWords.get(1));
+                if (isItem(item) && currentLocation.hasItem(item.getName())) {
+                    itemCommands.get(command).execute(this, item);
                 }
-            } else if ((actionWords.get(0).equals("turn on") || actionWords.get(0).equals("turn off")) && getCurrentLocation().hasItem("lamp")) {
-                if (lampIsOn && actionWords.getFirst().equals("turn on")) {
-                    System.out.println("The lamp is already on!");
-                } else if (!lampIsOn && actionWords.get(0).equals("turn off")) {
-                    System.out.println("The lamp is already off!");
-                } else {
-                    toggleLight();
-                    System.out.println("The lamp " + (lampIsOn ? " is now ON." : " is now OFF."));
-                }
+            } else if (getListCommands().containsKey(command)) {
+                listCommands.get(command).execute(this, actionWords);
             }
-        } else if (actionWords.get(0).equals("inventory") || actionWords.get(0).equals("i")) {
-            playerInventory.displayInventory();
-        } else if (actionWords.get(0).equals("help") || actionWords.get(0).equals("h")) {
-            displayHelp();
-        } else if (actionWords.size() == 1) {
-            System.out.println("You need to enter an item after " + actionWords.get(0) + " to " + actionWords.get(0) + " it.");
-        } else if (actionWords.get(0).equals("use") || actionWords.get(0).equals("wear") || actionWords.get(0).equals("take off")) {
-            if (actionWords.get(1).equals("flamingo")) {
-                useFlamingo(actionWords.get(1));
-            } else if (actionWords.get(1).equals("hat")) {
-                switch (actionWords.get(0)) {
-                    case "wear" -> {
-                        if (!getHatIsOn()) {
-                            wearHat(actionWords.get(1));
-                        }
-                    }
-                    case "take off" -> {
-                        if (getHatIsOn()) {
-                            takeOffHat(actionWords.get(1));
-                        }
-                    }
-                    case "use" -> {
-                        if (getHatIsOn()) {
-                            takeOffHat(actionWords.get(1));
-                        } else {
-                            wearHat(actionWords.get(1));
-                        }
-                    }
-                }
-            } else if (actionWords.size() > 2 && actionWords.get(1).equals("gold") && actionWords.get(2).equals("key")) {
-                useKey("gold key");
-            }
-        } else if (actionWords.get(0).equals("eat")) {
-            if (allItems.get(actionWords.get(1)).isEdible()) {
-                eatItem(actionWords.get(1));
-            }
-            else {
-                System.out.println("You can't eat " + actionWords.get(1) + "!");
-            }
-        } else if (actionWords.get(0).equals("talk to")) {
-            talkToCharacter(actionWords.get(1));
-        } else if (actionWords.get(0).equals("drop")) {
-            dropItem(actionWords.get(1));
-        } else if (actionWords.get(0).equals("follow")) {
-            followCharacter(actionWords.get(0), actionWords.get(1));
-        } else if (!getCurrentLocation().hasItem(actionWords.get(1)) && actionWords.size() == 2) {
-            System.out.println("There is no " + actionWords.get(1) + " in " + getCurrentLocation().getName() + ".");
-        } else {
-            System.out.println("Cannot ");
-            System.out.println("Cannot " + actionWords.get(0) + " in " + getCurrentLocation().getName());
         }
     }
 }

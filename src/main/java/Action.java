@@ -1,3 +1,5 @@
+import actions.*;
+
 import java.util.*;
 
 /*****************************************************************************
@@ -13,6 +15,7 @@ public class Action {
     private Map<String, Location> allLocations = new HashMap<>();
     private Map<String, Character> allCharacters = new HashMap<>();
     private Map<String, Item> allItems = new HashMap<>();
+    private Map<String, ActionCommand> commands = new HashMap<>();
     private Map<String, String> doorMap = Map.of(
             "door 1", "door1",
             "door 2", "door2",
@@ -28,8 +31,6 @@ public class Action {
     private boolean win = false, lampIsOn = false, hatIsOn = false, locationChanged = false;
     private boolean door1Locked = true, door2Locked = true;
     private boolean receivedSpecialMessage = false;
-
-    private Scanner scanner;
 
     // Constructor for action
     public Action(
@@ -51,6 +52,19 @@ public class Action {
         } else {
             System.out.println("Error: Starting location " + startLocation.getName() + " not found.");
         }
+
+        initializeCommandsMap();
+    }
+
+    public void initializeCommandsMap() {
+        commands.put("take", new TakeItemCommand());
+        commands.put("pick", new TakeItemCommand());
+        commands.put("use", new UseItemCommand());
+        commands.put("read", new InspectItemCommmand());
+        commands.put("Inspect", new InspectItemCommmand());
+        commands.put("drop", new DropItemCommand());
+        commands.put("talk to", new TalkToCharacterCommand());
+        commands.put("follow", new FollowCharacterCommand());
     }
 
     // single line getters
@@ -344,7 +358,7 @@ public class Action {
                 }
                 if (receivedSpecialMessage) {
                     System.out.println("The Gryphon is offering you the Golden Key, would you like to accept?");
-                    scanner = new Scanner(System.in);
+                    Scanner scanner = new Scanner(System.in);
                     String input = scanner.nextLine();
                     if (isYes(input)) {
                         takeItem(allItems.get("gold key"));
@@ -399,20 +413,19 @@ public class Action {
     public void displayAchievements()
     {
         int achievementsCount = achievements.size();
-        System.out.println();
 
         if (achievementsCount == 0)
         {
-            System.out.println("You did not earn any achievements.");
+            System.out.println("\nYou did not earn any achievements.");
         }
         else if (achievementsCount == 1)
         {
-            System.out.println("1 achievement earned:");
+            System.out.println("\n1 achievement earned:");
             System.out.println("- " + achievements.iterator().next());
         }
         else
         {
-            System.out.println(achievementsCount + " achievements earned:");
+            System.out.println("\n" + achievementsCount + " achievements earned:");
             for (String achievement : achievements)
             {
                 System.out.println("- " + achievement);
@@ -421,10 +434,6 @@ public class Action {
         System.out.println();
     }
 
-
-    /*  Refactoring: Extract method
-    *   Smell: Long code
-    *   Why? Because this is a really long method that consists of 80 lines of code. */
     // Takes input as vector<string> matches the action words to an above method and calls it
     public void doAction(ArrayList<String> actionWords) {
         if ((getCurrentLocation().hasItem(actionWords.get(1))) && actionWords.size() > 1) {

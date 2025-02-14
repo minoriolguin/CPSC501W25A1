@@ -109,47 +109,56 @@ public class Action {
     // moves the player based on the command they enter
     public void movePlayer(String direction)
     {
-        if (currentLocation.hasExit(direction))
+        String nextLocationName = currentLocation.getExit(direction);
+
+        if (!currentLocation.hasExit(direction)) {
+            System.out.println("You can't go that way.");
+            return;
+        }
+
+        if (checkWinCondition(nextLocationName)) {
+            return;
+        }
+
+        updateLocation(nextLocationName);
+    }
+
+    private boolean checkWinCondition(String nextLocationName) {
+        // special case of winning the game
+        if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
         {
-            String nextLocationName = currentLocation.getExit(direction);
-
-            if (nextLocationName.equals("Rabbit Hole") && allLocations.containsKey(nextLocationName))
+            if (playerInventory.hasItem(allItems.get("gold key")))
             {
-                currentLocation = allLocations.get(nextLocationName);
-                currentLocation.displayDescription();
-
-                autoTransitionTo(allLocations.get("Room Full of Doors"));
-                return;
-            }
-
-            // special case of winning the game
-            if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
-            {
-                if (playerInventory.hasItem(allItems.get("gold key")))
-                {
-                    playerWins();
-                    System.out.println("""
+                playerWins();
+                System.out.println("""
                             You rub your eyes, was it really that dark down there. \
                             You crawl up through the small tunnel and breathe the fresh air, \
                             feel the warm sunlight and jump for joy! You find yourself back on \
                             the riverbank. That wasn't just a dream, was it?
                             """);
-                    return;
-                }
+                return true;
             }
-
-            // if the location exists
-            if (allLocations.containsKey(nextLocationName)) {
-                currentLocation = allLocations.get(nextLocationName);
-                currentLocation.displayDescription();
-                setLocationChanged(true);
-            } else {
-                System.out.println("The destination '" + nextLocationName + "' does not exist!");
-                setLocationChanged(false);
-            }
-        } else {
-            System.out.println("You can't go that way.");
         }
+        return false;
+    }
+
+    private void updateLocation(String nextLocationName) {
+        currentLocation = allLocations.get(nextLocationName);
+        currentLocation.displayDescription();
+        if (allLocations.containsKey(nextLocationName))
+        {
+            if (nextLocationName.equals("Rabbit Hole")) {
+                autoTransitionTo(allLocations.get("Room Full of Doors"));
+            }
+            currentLocation = allLocations.get(nextLocationName);
+            currentLocation.displayDescription();
+            setLocationChanged(true);
+        }
+         else {
+            System.out.println("The destination '" + nextLocationName + "' does not exist!");
+            setLocationChanged(false);
+        }
+
     }
 
     // checks if the door is locked returns bool

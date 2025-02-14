@@ -1,9 +1,11 @@
+package core;
+
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.*;
 
 /*****************************************************************************
- * Game
+ * core.Game
  *****************************************************************************/
 class Game {
     // private variables
@@ -11,7 +13,7 @@ class Game {
     private boolean locationChanged;
     private Location startingLocation;
     private int stepsToComplete;
-    private ArrayList<Location> locations = new ArrayList<>();
+    private Set<Location> locations = new HashSet<>();
     private HashMap<String, Character> characters = new HashMap<>();
     private HashMap<String, Item> items = new HashMap<>();
     private Set<String> parsedActions = new HashSet<>();
@@ -149,15 +151,15 @@ class Game {
 
 
             // process character list if field exists
-            ArrayList<String> characterList = new ArrayList<>();
+            Set<String> characterList = new HashSet<>();
             if (parts.length > 4 && !parts[4].trim().isEmpty()) {
-                characterList = new ArrayList<>(Arrays.asList(parts[4].split(",")));
+                characterList = new HashSet<>(Arrays.asList(parts[4].split(",")));
             }
 
             // process item list if field exists
-            ArrayList<String> itemList = new ArrayList<>();
+            Set<String> itemList = new HashSet<>();
             if (parts.length > 5 && !parts[5].trim().isEmpty()) {
-                itemList = new ArrayList<>(Arrays.asList(parts[5].split(",")));
+                itemList = new HashSet<>(Arrays.asList(parts[5].split(",")));
             }
 
             Location location = new Location(name, description, exitMap, conditionMap);
@@ -208,14 +210,14 @@ class Game {
     }
 
     public void play() {
-        // Game set-up
+        // core.Game set-up
         initializeWorld();
         setIsRunning(true);
         displayInstructions();
 
         action.getCurrentLocation().displayDescription();
 
-        // Game loop for state: playing
+        // core.Game loop for state: playing
         do
         {
             stepsToComplete++;
@@ -252,7 +254,7 @@ class Game {
             if (action.getWin())
             {
                 String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
-                System.out.println("Steps to Complete Game: "
+                System.out.println("Steps to Complete core.Game: "
                         + stepsToComplete + "\n\n"
                         + winMessage + "\n");
                 endGame("quit");

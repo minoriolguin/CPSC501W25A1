@@ -1,14 +1,16 @@
+package core;
+
 import java.util.ArrayList;
 
 /*****************************************************************************
- * Inventory
+ * core.Inventory
  *****************************************************************************/
 public class Inventory {
     // private variables
     private ArrayList<Item> inventoryItems;
 
     // constructor
-    Inventory() {
+    public Inventory() {
         inventoryItems = new ArrayList<>();
     }
 
@@ -65,7 +67,7 @@ public class Inventory {
             System.out.println("Your inventory is empty.");
         }
         else {
-            System.out.println("Inventory:");
+            System.out.println("core.Inventory:");
             for (Item item : inventoryItems) {
                 System.out.println(" - " + item.getName());
             }

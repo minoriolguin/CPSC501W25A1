@@ -1,8 +1,9 @@
+package core;
 
 import java.util.ArrayList;
 
 /*****************************************************************************
- * Character
+ * core.Character
  *****************************************************************************/
 public class Character {
     // Private variables
@@ -13,7 +14,7 @@ public class Character {
     private Item characterItem;
 
     // Parameterized constructor
-    Character(String name, String description, ArrayList<String> dialogues, ArrayList<String> actions) {
+    public Character(String name, String description, ArrayList<String> dialogues, ArrayList<String> actions) {
         this.name = name;
         this.description = description;
         this.dialogues = dialogues;
@@ -21,9 +22,9 @@ public class Character {
     }
 
     // Getters for character attributes
-    String getName() { return this.name; }
-    String getDescription() { return description; }
-    ArrayList<String> getDialogues() { return dialogues; }
+    public String getName() { return this.name; }
+    public String getDescription() { return description; }
+    public ArrayList<String> getDialogues() { return dialogues; }
     ArrayList<String> getActions() { return actions; }
     Item getCharacterItem() { return characterItem; }
     // returns boolean for special character is gryphon

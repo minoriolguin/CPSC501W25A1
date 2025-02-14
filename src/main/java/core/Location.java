@@ -1,8 +1,10 @@
+package core;
+
 import java.util.ArrayList;
 import java.util.Map;
 
 /*****************************************************************************
- * Location
+ * core.Location
  *****************************************************************************/
 public class Location {
 
@@ -12,8 +14,8 @@ public class Location {
     ArrayList<String> itemsInLocation, charactersInLocation;
 
     // Constructor
-    Location(String name, String description, Map<String, String> exits,
-             Map<String, String> conditions) {
+    public Location(String name, String description, Map<String, String> exits,
+                    Map<String, String> conditions) {
         this.name = name;
         this.description = description;
         this.exits = exits;
@@ -41,7 +43,7 @@ public class Location {
         if (itemsInLocation.contains(itemName)) {
             return itemName;
         } else {
-            throw new IllegalArgumentException("Item " + itemName + " not found in this location.");
+            throw new IllegalArgumentException("core.Item " + itemName + " not found in this location.");
         }
     }
 

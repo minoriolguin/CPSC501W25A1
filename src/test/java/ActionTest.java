@@ -1,3 +1,8 @@
+import core.Action;
+import core.Character;
+import core.Inventory;
+import core.Item;
+import core.Location;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +18,7 @@ public class ActionTest {
     ArrayList<String> dialogueList;
     ArrayList<String> actionList;
     Map<String, String> exitMap;
-    Map<String, Character> characterMap;
+    Map<String, core.Character> characterMap;
     Map<String, Item> itemMap;
     Inventory inventory;
 
@@ -29,7 +34,7 @@ public class ActionTest {
         dialogueList.add("test dialogue");
         actionList.add("take");
         Item item = new Item();
-        Character character = new Character("testCharacter", "character for testing", dialogueList, actionList);
+        Character character = new core.Character("testCharacter", "character for testing", dialogueList, actionList);
 
         itemMap.put("item1", item);
         characterMap.put("character1", character);

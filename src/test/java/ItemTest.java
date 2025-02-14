@@ -1,3 +1,4 @@
+import core.Item;
 import org.junit.jupiter.api.Test;
 
 public class ItemTest {

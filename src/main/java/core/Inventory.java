@@ -10,7 +10,7 @@ public class Inventory {
     private ArrayList<Item> inventoryItems;
 
     // constructor
-    Inventory() {
+    public Inventory() {
         inventoryItems = new ArrayList<>();
     }
 

@@ -14,8 +14,8 @@ public class Location {
     ArrayList<String> itemsInLocation, charactersInLocation;
 
     // Constructor
-    Location(String name, String description, Map<String, String> exits,
-             Map<String, String> conditions) {
+    public Location(String name, String description, Map<String, String> exits,
+                    Map<String, String> conditions) {
         this.name = name;
         this.description = description;
         this.exits = exits;

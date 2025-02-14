@@ -12,13 +12,13 @@ data structures in Java than in C++. </p>
 
 <p> The code that was modified was a series of global variables and collections, lines 13-33. They were originally made as default package-private, 
 without an access modifier of private and without getters and setters which violated field encapsulation principles. The refactoring
-took place in the Action.java file and consisted of 14 global variables being changed from package-private to private as they do not
-need to be modified outside the Action class. </p>
+took place in the core.Action.java file and consisted of 14 global variables being changed from package-private to private as they do not
+need to be modified outside the core.Action class. </p>
 
 <p> The bad code smell that was identified was "Data Class" (https://refactoring.guru/encapsulate-field) as mentioned on 
 Refactoring Guru. The code original had private-package access to each of the global variables, but following the steps on 
 Refactoring Guru, I was able to resolve the encapsulation violation. The biggest concern was having variables and collections 
-that could be accessed outside the Action class that may be altered unintentionally. </p>
+that could be accessed outside the core.Action class that may be altered unintentionally. </p>
 
 <p> The refactoring technique that was applied was "Encapsulate Field" and "Encapsulate Collections" in the category of "Organizing Data" 
 (https://refactoring.guru/encapsulate-field).
@@ -41,7 +41,7 @@ for adding and deleting elements from the collection.
 7.  Inspect the client code that uses the collection for code that would look better inside of the collection class itself.
 </p>
 
-<p> The resulting code remained in the Action.java class, however may be moved in subsequent refactorings. The code changed resulted in the 
+<p> The resulting code remained in the core.Action.java class, however may be moved in subsequent refactorings. The code changed resulted in the 
 global variables in lines 13-33 to all become private, following encapsulation principles from OOP.  Getters and setters were added in lines 61-66
 and lines 79-82. All the changes to access happened in commit 4397b926 (full SHA above), due to the simplicity of this refactor multiple 
 commits were not required. Access to the variables using the get and set methods were implemented, throughout the class whenever they were accessed, if
@@ -250,7 +250,6 @@ Original: </p>
 
     }
 ```
-
 5. How was the code tested?
 6. Why is the code better structured after the refactoring?
 7. Does the result of the refactoring suggest or enable further refactorings?
@@ -267,11 +266,23 @@ Original: </p>
 8. Use SHA numbers to cross-reference your code as you describe each refactoring. Also, note branch name the refactorings took place under.
 
 ## Large Refactoring 2:
+#### SHA: c8b5b8fe, 5df49516, 36fc40e4,  0a26a170, 4ac5c5dd, 39e1961d, 4808fed2, 6281df23, 6a2565d7
+#### Branch: large-refactoring-2-conditional-to-polymorphism
+#### Classes Affected: Action.java, ActionTest.java, FollowCharacterCommand.java, TalkToCharacterCommand.java, DisplayInventoryCommand.java, HelpCommand.java, DropItemCommand.java, EatItemCommand.java, InspectItemCommand.java, TakeItemCommand.java, UseItemCommand.java, WearItemCommand.java, Command.java
 1. What code in which files was altered. (don’t include the full source, only the parts relevant to the refactoring).
 2. What needed to be improved? That is, what “bad code smell” was detected? Use the terminology found in the Fowler text.
 3. What refactoring was applied? What steps did you follow? Use the terminology and mechanics outlined in the Fowler text.
 4. What code in which files was the result of the refactoring.
-5. How was the code tested?
-6. Why is the code better structured after the refactoring?
-7. Does the result of the refactoring suggest or enable further refactorings?
-8. Use SHA numbers to cross-reference your code as you describe each refactoring. Also, note branch name the refactorings took place under. 
+
+<p> The code was tested by adding test cases to the ActionTest.java file so that the doAction method had full coverage, meaning each if branch 
+was tested and the conditional being simplified from 70 lines of code to less than 15 lines of code (6a2565d7) was able to be tested with only 6 conditional branches. </p>
+
+<p> The code is much better structured after the refactoring because each if else statement before was very difficult to follow, and even harder to 
+define test cases for. I had a hard time following the if statement myself even being familiar with the code, and I'm sure that I ended up missing some 
+cases due to the brute force nature, now I can easily see if cases are being missed or not, it's easier to add new actions and items, and it is easier 
+to maintain and test. It is much easier to read and understand, while the functionality remains the same. Also, it follows OOP principles as the 
+doAction method and the interfaces and command classes that were created all follow the single use principle and make the code easier to understand. </p>
+
+<p> Several other refactorings were noticed during the refactoring, some were simple (4808fed2, 39e1961d) and I was able to do as I worked on the larger refactoring, however, 
+some were refactorings that would likely take up a lot of time and planning like other long conditionals that could likely be extracted to polymorphism or 
+multiple methods at the very least. </p>

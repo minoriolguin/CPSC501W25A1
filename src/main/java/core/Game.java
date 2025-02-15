@@ -1,5 +1,6 @@
 package core;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.*;
@@ -9,177 +10,15 @@ import java.util.*;
  *****************************************************************************/
 class Game {
     // private variables
-    private boolean isRunning;
-    private boolean locationChanged;
-    private Location startingLocation;
-    private int stepsToComplete;
-    private Set<Location> locations = new HashSet<>();
-    private HashMap<String, Character> characters = new HashMap<>();
-    private HashMap<String, Item> items = new HashMap<>();
-    private Set<String> parsedActions = new HashSet<>();
-    private Control control;
-    private Action action;
-    private Location currentLocation;
-    private Inventory inventory;
-    private Scanner scanner = new Scanner(System.in);
 
-    // files to load characters, items, actions and locations
-    private final String charactersFile = "target/classes/characters.txt";
-    private final String itemsFile = "target/classes/items.txt";
-    private final String actionsFile = "target/classes/actions.txt";
-    private final String locationsFile = "target/classes/locations.txt";
+    private Control control;
+    private Scanner scanner;
+    private GameState gameState;
 
     public Game() {
-        isRunning = false;
-        stepsToComplete = 0;
         control = new Control();
-    }
-
-    boolean getIsRunning() { return isRunning; }
-    void setIsRunning(boolean running) { isRunning = running; }
-
-    void initializeWorld() {
-        try {
-            initializeCharacters();
-            initializeItems();
-            initializeActions();
-            initializeLocations();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        System.out.println("debug starting location: " + startingLocation);
-
-        action = new Action(locations, startingLocation, characters, items, inventory);
-    }
-
-    public void initializeCharacters() throws FileNotFoundException {
-        Scanner scanner = new Scanner(new FileReader(charactersFile));
-
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim();
-            if (line.isEmpty() || line.startsWith("#")) continue;
-
-            String[] parts = line.split("\\|");
-            if (parts.length < 5) continue;
-
-            String name = parts[0];
-            String description = parts[1];
-            ArrayList<String> dialogueList = new ArrayList<>(Arrays.asList(parts[2].split(",")));
-            ArrayList<String> actionList = new ArrayList<>(Arrays.asList(parts[3].split(",")));
-            String itemName = parts[4];
-
-            Character character = new Character(name, description, dialogueList, actionList);
-            characters.put(name, character);
-
-            if (!itemName.isEmpty() && items.containsKey(itemName)) {
-                character.addItem(items.get(itemName));
-            }
-        }
-        scanner.close();
-    }
-
-    public void initializeItems() throws FileNotFoundException {
-        Scanner scanner = new Scanner(new FileReader(itemsFile));
-
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim();
-            if (line.isEmpty() || line.startsWith("#")) continue;
-
-            String[] parts = line.split("\\|");
-            if (parts.length < 4) continue;
-
-            String name = parts[0];
-            String description = parts[1];
-            ArrayList<String> actionList = new ArrayList<>(Arrays.asList(parts[2].split(",")));
-            String achievement = parts[3];
-
-            Item item = new Item(name, description, achievement, actionList);
-            items.put(name, item);
-        }
-        scanner.close();
-    }
-
-    public void initializeActions() throws FileNotFoundException {
-        Scanner scanner = new Scanner(new FileReader(actionsFile));
-
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim();
-            if (line.isEmpty() || line.startsWith("#")) continue;
-
-            String[] parts = line.split("\\|");
-            if (parts.length < 3) continue;
-
-            String actionName = parts[0];
-            parsedActions.add(actionName);
-        }
-        scanner.close();
-        control.setActionCommands(parsedActions);
-    }
-
-    public void initializeLocations() throws FileNotFoundException {
-        Scanner scanner = new Scanner(new FileReader(locationsFile));
-
-        do {
-            String line = scanner.nextLine().trim();
-
-            if (line.isEmpty() || line.startsWith("#")) continue;
-
-            String[] parts = line.split("\\|");
-            if (parts.length < 3) continue;
-
-            String name = parts[0];
-            String description = parts[1].replace("\\n", "\n");
-
-            HashMap<String, String> exitMap = new HashMap<>();
-            for (String exit : parts[2].split(",")) {
-                String[] keyValue = exit.split("=");
-                if (keyValue.length == 2) {
-                    exitMap.put(keyValue[0], keyValue[1]);
-                }
-            }
-
-            HashMap<String, String> conditionMap = new HashMap<>();
-            if (parts.length > 3 && !parts[3].trim().isEmpty()) {
-                for (String condition : parts[3].split(",")) {
-                    String[] keyValue = condition.split("=");
-                    if (keyValue.length == 2) {
-                        conditionMap.put(keyValue[0], keyValue[1]);
-                    }
-                }
-            }
-
-
-            // process character list if field exists
-            Set<String> characterList = new HashSet<>();
-            if (parts.length > 4 && !parts[4].trim().isEmpty()) {
-                characterList = new HashSet<>(Arrays.asList(parts[4].split(",")));
-            }
-
-            // process item list if field exists
-            Set<String> itemList = new HashSet<>();
-            if (parts.length > 5 && !parts[5].trim().isEmpty()) {
-                itemList = new HashSet<>(Arrays.asList(parts[5].split(",")));
-            }
-
-            Location location = new Location(name, description, exitMap, conditionMap);
-
-            if (location.getName().equals("Riverbank")) {
-                this.startingLocation = location;
-            }
-
-            for (String item : itemList) {
-                if (!item.isEmpty()) location.addItem(item);
-            }
-
-            for (String character : characterList) {
-                if (!character.isEmpty()) location.addCharacter(character);
-            }
-
-            locations.add(location);
-
-        } while (scanner.hasNextLine());
-        scanner.close();
+        gameState = new GameState();
+        scanner = new Scanner(System.in);
     }
 
     void displayInstructions()
@@ -211,70 +50,73 @@ class Game {
 
     public void play() {
         // core.Game set-up
-        initializeWorld();
-        setIsRunning(true);
+        gameState.initializeWorld();
+        gameState.setIsRunning(true);
         displayInstructions();
 
-        action.getCurrentLocation().displayDescription();
+        gameState.getCurrentLocation().displayDescription();
 
         // core.Game loop for state: playing
         do
         {
-            stepsToComplete++;
-            System.out.println("\nCurrent Step: " + stepsToComplete + "\n\n");
+            gameState.incrementSteps();
+            System.out.println("\nCurrent Step: " + gameState.getStepsToComplete() + "\n\n");
             String input = scanner.nextLine();
 
             ArrayList<String> actionWords = control.validateAndParseInput(input);
             System.out.println();
+
             if (actionWords.isEmpty() || actionWords == null) continue;
-            if (actionWords.get(0).equals("invalid"))
+            String currentWord = actionWords.get(0);
+
+            if (currentWord.equals("invalid"))
             {
                 System.out.println("I don't understand that command.");
                 continue;
             }
 
-            if (actionWords.get(0).equals("exit")|| actionWords.get(0).equals("quit"))
+            if (currentWord.equals("exit")|| currentWord.equals("quit"))
             {
-                endGame(actionWords.get(0));
+                endGame(currentWord);
                 continue;
             }
 
-            if (control.isMovementCommand(actionWords.get(0)))
+            if (control.isMovementCommand(currentWord))
             {
-                action.movePlayer(actionWords.get(0));
+                gameState.getAction().movePlayer(currentWord);
             }
             else if (actionWords.get(0).equals("enter"))
             {
-                action.handleEnterDoorCommand(actionWords);
+                gameState.getAction().handleEnterDoorCommand(actionWords);
             }
             else
             {
-                action.doAction(actionWords);
+                gameState.getAction().doAction(actionWords);
             }
-            if (action.getWin())
+            if (gameState.getAction().getWin())
             {
                 String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
                 System.out.println("Steps to Complete core.Game: "
-                        + stepsToComplete + "\n\n"
+                        + gameState.getStepsToComplete() + "\n\n"
                         + winMessage + "\n");
                 endGame("quit");
             }
-        } while (getIsRunning());
+        } while (gameState.getIsRunning());
     }
 
     // Handles if the player ends the game or if the player wins the game
     public void endGame(String quit_word) {
         // if the quit word is exit or q, then double check that the user wants to exit the game rather than an area within the game
         // easy to accidentally press q when going for w and also maybe confusing to have exit when there's exits in the game
-        if (getIsRunning() && quit_word.equals("exit")) {
+        if (gameState.getIsRunning() && quit_word.equals("exit")) {
             System.out.println(
                     "You are about to quit the game. Enter 'yes', 'q', 'y' or 'quit' to "
                             + "confirm or anything else to continue playing.\n> ");
             String input = scanner.nextLine();
 
             if (control.confirmQuitGame(input)) {
-                setIsRunning(false);
-                action.displayAchievements();
+               gameState.setIsRunning(false);
+                gameState.getAction().displayAchievements();
                 System.out.println("The end!");
                 scanner.close();
             }
@@ -283,8 +125,8 @@ class Game {
             }
         }
         else {
-            setIsRunning(false);
-            action.displayAchievements();
+            gameState.setIsRunning(false);
+            gameState.getAction().displayAchievements();
             System.out.println("The end!");
             scanner.close();
         }

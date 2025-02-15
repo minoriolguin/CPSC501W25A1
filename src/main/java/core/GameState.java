@@ -163,6 +163,7 @@ public class GameState {
 
             if (location.getName().equals("Riverbank")) {
                 this.startingLocation = location;
+                this.currentLocation = location;
             }
 
             for (String item : itemList) {

@@ -5,7 +5,7 @@ import java.util.*;
 /*****************************************************************************
  * core.Game
  *****************************************************************************/
-class Game {
+public class Game {
     // private variables
 
     private Control control;
@@ -18,7 +18,17 @@ class Game {
         scanner = new Scanner(System.in);
     }
 
-    void displayInstructions()
+    public Game(Scanner scanner) {
+        control = new Control();
+        gameState = new GameState();
+        this.scanner = scanner;
+    }
+
+    public GameState getGameState() { return gameState; }
+    public Control getControl() { return control; }
+
+
+    public void displayInstructions()
     {
         System.out.println(
                 """

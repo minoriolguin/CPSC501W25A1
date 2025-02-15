@@ -65,10 +65,10 @@ public class Control {
     }
 
     public void initializeConfirmCommands() {
-        this.exitCommands.add("yes");
-        this.exitCommands.add("y");
-        this.exitCommands.add("q");
-        this.exitCommands.add("quit");
+        this.confirmCommands.add("yes");
+        this.confirmCommands.add("y");
+        this.confirmCommands.add("q");
+        this.confirmCommands.add("quit");
         this.partialCommands.add("turn");
         this.partialCommands.add("talk");
     }
@@ -127,7 +127,7 @@ public class Control {
 
     // bools that validate whether the input is a valid command
     // uses validation vectors
-    public boolean isExitCommand(String input) { return exitCommands.contains(input); }
+    public boolean isQuitCommand(String input) { return confirmCommands.contains(input); }
     public boolean isMovementCommand(String input) { return movementCommands.contains(input); }
     public boolean isActionCommand(String input) { return actionCommands.contains(input); }
     public boolean isPartialCommand(String input) { return partialCommands.contains(input); }
@@ -143,7 +143,7 @@ public class Control {
             return null;
         }
 
-        if (isExitCommand(words.get(0))) {
+        if (isQuitCommand(words.get(0))) {
             if (words.get(0).equals("exit") || words.get(0).equals("q")) {
                 validatedWords.add("exit");
             } else {

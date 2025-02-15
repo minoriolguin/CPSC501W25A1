@@ -18,7 +18,7 @@ public class InventoryTest {
         itemActions = new ArrayList<>();
         itemActions.add("take");
         itemActions.add("drop");
-        testItem = new Item("Test core.Item", "This is an item for testing.", null, itemActions);
+        testItem = new Item("Test core.Item", "This is an testItem2 for testing.", null, itemActions);
     }
 
     @Test

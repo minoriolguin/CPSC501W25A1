@@ -10,6 +10,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
 public class ActionTest {
     Action action;
     Location startLocation;
@@ -21,6 +22,8 @@ public class ActionTest {
     Map<String, core.Character> characterMap;
     Map<String, Item> itemMap;
     Inventory inventory;
+    Item testItem2;
+    Item testItem;
 
     @BeforeEach
     void setUp() {
@@ -33,13 +36,15 @@ public class ActionTest {
 
         dialogueList.add("test dialogue");
         actionList.add("take");
-        Item item = new Item();
+        testItem = new Item();
+        testItem2 = new Item();
         Character character = new core.Character("testCharacter", "character for testing", dialogueList, actionList);
 
-        itemMap.put("item1", item);
+        itemMap.put("item1", testItem);
+        itemMap.put("item2", testItem2);
         characterMap.put("character1", character);
-        exitMap.put("S", "S");
-        exitMap.put("N", "N");
+        exitMap.put("W", "west");
+        exitMap.put("N", "north");
 
         // Initialize player inventory
         inventory = new Inventory();
@@ -69,4 +74,193 @@ public class ActionTest {
         action.playerWins();
         assertTrue(action.getWin());
     }
+
+    @Test
+    public void testMovePlayerToValidLocation() {
+        action.movePlayer("north");
+        assertEquals(location, action.getCurrentLocation());
+    }
+
+    @Test
+    public void testMovePlayerToInvalidLocation() {
+        action.movePlayer("south");
+        assertEquals(startLocation, action.getCurrentLocation()); // Should remain unchanged
+    }
+
+    @Test
+    public void testUpdateLocation() {
+        action.autoTransitionTo(location);
+        assertEquals(location, action.getCurrentLocation());
+    }
+
+    @Test
+    public void testCheckWinCondition_Success() {
+        exitMap.put("N", "up");
+        Location currentLoction = new Location("Return to Above Ground", "Location for test", exitMap, null);
+        locationsList.add(currentLoction);
+        action.autoTransitionTo(currentLoction);
+        assertEquals(currentLoction, action.getCurrentLocation());
+        action.checkWinCondition("Riverbank");
+        assertTrue(action.getWin());
+    }
+
+    @Test
+    public void testCheckWinCondition_Fails() {
+        exitMap.put("N", "up");
+        action.autoTransitionTo(startLocation);
+        assertEquals(startLocation, action.getCurrentLocation());
+        action.checkWinCondition("Riverbank");
+        assertTrue(action.getWin());
+    }
+
+    @Test
+    public void testTakeItem_Success() {
+        startLocation.addItem("gold key");
+        action.takeItem(testItem);
+        assertTrue(inventory.hasItem(testItem));
+        assertTrue(startLocation.hasItem("gold key"));
+    }
+
+    @Test
+    public void testTakeItem_NotPresent() {
+        action.takeItem(testItem);
+        assertFalse(inventory.hasItem(testItem)); // Item was never in the location
+    }
+
+    @Test
+    public void testDropItem_Success() {
+        inventory.addItem(testItem);
+        action.dropItem("gold key");
+        assertFalse(inventory.hasItem(testItem));
+        assertFalse(startLocation.hasItem("gold key"));
+    }
+
+    @Test
+    public void testDropItem_NotInInventory() {
+        action.dropItem("gold key");
+        assertFalse(startLocation.hasItem("gold key"));
+    }
+
+    @Test
+    public void testDoorLocked_Status() {
+        assertTrue(action.isDoorLocked("door1"));
+        action.setDoor1Lock(false);
+        assertFalse(action.isDoorLocked("door1"));
+    }
+
+    @Test
+    public void testToggleLightUnlocksDoor2() {
+        assertTrue(action.getDoor2Locked());
+        action.toggleLight();
+        assertFalse(action.getDoor2Locked());
+    }
+
+    @Test
+    public void testUseKey_UnlocksDoor1() {
+        inventory.addItem(testItem); // Player has the key
+        action.useKey("gold key");
+        assertFalse(action.getDoor1Locked());
+    }
+
+    @Test
+    public void testUseKey_WithoutKey() {
+        action.useKey("gold key");
+        assertTrue(action.getDoor1Locked()); // Door remains locked
+    }
+
+    @Test
+    public void testTalkToCharacter_Success() {
+        actionList.add("talk to");
+        Character testCharacter = new Character("Rabbit", "A rabbit", dialogueList, actionList);
+        characterMap.put("Rabbit", testCharacter);
+        startLocation.addCharacter("Rabbit");
+
+        action.talkToCharacter("Rabbit");
+        assertEquals(1, action.getCounter());
+    }
+
+    @Test
+    public void testTalkToCharacter_NotInLocation() {
+        actionList.add("talk to");
+        Character testCharacter = new Character("Rabbit", "A rabbit", dialogueList, actionList);
+        characterMap.put("Rabbit", testCharacter);
+
+        action.talkToCharacter("Rabbit");
+        assertEquals(0, action.getCounter()); // No interaction occurred
+    }
+
+    @Test
+    public void testWearHat_Success() {
+        ArrayList<String> actionList = new ArrayList<>();
+        Item hat = new Item("Hat", "A hat.", "Achievement", actionList);
+        actionList.add("wear");
+        itemMap.put("hat", hat);
+        inventory.addItem(hat);
+
+        action.wearHat("hat");
+        assertTrue(action.getHatIsOn());
+    }
+
+    @Test
+    public void testWearHat_AlreadyWearing() {
+        ArrayList<String> actionList = new ArrayList<>();
+        Item hat = new Item("Hat", "A hat.", "Achievement", actionList);
+        actionList.add("wear");
+        itemMap.put("hat", hat);
+        inventory.addItem(hat);
+
+        action.wearHat("hat"); // First time, should succeed
+        action.wearHat("hat"); // Second time, should print an already wearing message
+        assertTrue(action.getHatIsOn());
+    }
+
+    @Test
+    public void testEatItem_AddsAchievement() {
+        actionList.add("eat");
+        Item muffin = new Item("Muffin", "Muffin", "Muffin", actionList);
+        inventory.addItem(muffin);
+        action.eatItem(muffin.getName());
+        assertTrue(action.getAchievements().contains("Tea time"));
+    }
+
+    @Test
+    public void testInspectItem_DisplaysDescription() {
+        action.inspectItem(testItem);
+    }
+
+    @Test
+    public void testDoAction_InventoryCommand() {
+        ArrayList<String> command = new ArrayList<>();
+        command.add("inventory");
+
+        action.doAction(command);
+    }
+
+    @Test
+    public void testDoAction_ItemCommand_Take() {
+        startLocation.addItem("gold key");
+        ArrayList<String> command = new ArrayList<>();
+        command.add("take");
+        command.add("gold key");
+
+        action.doAction(command);
+        assertTrue(inventory.hasItem(testItem));
+    }
+
+    @Test
+    public void testDoAction_StringCommand_Drop() {
+        inventory.addItem(testItem);
+        actionList.add("drop");
+        Item item = new Item("gold key", "A test item.", "Achievement", actionList);
+        startLocation.addItem(item.getName());
+
+        ArrayList<String> command = new ArrayList<>();
+        command.add("drop");
+        command.add(item.getName());
+
+        action.doAction(command);
+        assertFalse(inventory.hasItem(testItem));
+        assertTrue(startLocation.hasItem("gold key"));
+    }
+
 }

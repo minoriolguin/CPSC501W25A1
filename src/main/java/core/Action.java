@@ -86,8 +86,6 @@ public class Action {
 
     // single line getters
     public Location getCurrentLocation() { return this.currentLocation; }
-    public boolean getLocationChanged() { return this.locationChanged; }
-    public boolean getLampISOn() { return this.lampIsOn; }
     public boolean getWin() { return this.win; }
     public boolean getHatIsOn() { return this.hatIsOn; }
     public boolean getDoor1Locked() { return this.door1Locked; }
@@ -119,15 +117,7 @@ public class Action {
     // method for auto transitions, when a player is transitioned without entering a command
     public void autoTransitionTo(Location nextLocation)
     {
-        if (allLocations.containsValue(nextLocation)) {
-            currentLocation = nextLocation;
-            currentLocation.displayDescription();
-            setLocationChanged(true);
-        }
-        else {
-            System.out.println("Error: The location " + nextLocation.getName() + " not found.");
-            setLocationChanged(false);
-        }
+        updateLocation(nextLocation.getName());
     }
 
     // displays a help menu that lists exits available to the player
@@ -158,7 +148,7 @@ public class Action {
         updateLocation(nextLocationName);
     }
 
-    private boolean checkWinCondition(String nextLocationName) {
+    public boolean checkWinCondition(String nextLocationName) {
         // special case of winning the game
         if (currentLocation.getName().equals("Return to Above Ground") && nextLocationName.equals("Riverbank"))
         {
@@ -196,6 +186,7 @@ public class Action {
     }
 
     // checks if the door is locked returns bool
+//    TODO: move to validator class
     public boolean isDoorLocked(String door)
     {
         if (door.equals("door1")) {
@@ -263,6 +254,7 @@ public class Action {
     }
 
     // Checks if a string is an item
+//    TODO: move to validator class
     public boolean isItem(String itemName) { return allItems.containsKey(itemName); }
 
     // handles when the player enters 'take' item
@@ -351,16 +343,16 @@ public class Action {
     }
 
     // handles if player enters 'take off' item
-    public void takeOffHat(String itemName) {
-        if (hatIsOn && !playerInventory.isFull()) {
-            playerInventory.addItem(allItems.get(itemName));
-            System.out.println("You take off the hat and put it in your inventory.");
-        } else if (getHatIsOn() && playerInventory.isFull()) {
-            System.out.println("Your inventory is full, please remove an item to take off the hat and place it in your inventory.");
-        } else if (!hatIsOn) {
-            System.out.println("You are not wearing a hat, silly.");
-        }
-    }
+//    public void takeOffHat(String itemName) {
+//        if (hatIsOn && !playerInventory.isFull()) {
+//            playerInventory.addItem(allItems.get(itemName));
+//            System.out.println("You take off the hat and put it in your inventory.");
+//        } else if (getHatIsOn() && playerInventory.isFull()) {
+//            System.out.println("Your inventory is full, please remove an item to take off the hat and place it in your inventory.");
+//        } else if (!hatIsOn) {
+//            System.out.println("You are not wearing a hat, silly.");
+//        }
+//    }
 
     // toggles the light, unlocks the door 2 if light is on
     public void toggleLight() {
@@ -370,9 +362,11 @@ public class Action {
     }
 
     // checks if the string entered is a valid character
+//    TODO: move to validator class
     public boolean isCharacter(String character_name) { return allCharacters.containsKey(character_name);}
 
     // checks if yes is a valid yes
+//    TODO: move to validator class
     public boolean isYes(String input) { return validYes.contains(input); }
 
     // handles talk to character action
@@ -427,7 +421,7 @@ public class Action {
 
     // add the achievement to the achievement set if it doesn't already have it
     public void addAchievement(String achievement) {
-        if (achievement.isEmpty()) {
+        if (achievement.isEmpty() || achievement == null) {
             return;
         }
 

@@ -27,7 +27,6 @@ public class GameState {
 
     public boolean getIsRunning() { return isRunning; }
     public Location getCurrentLocation() { return currentLocation; }
-    public Inventory getInventory() { return inventory; }
     public int getStepsToComplete() { return stepsToComplete; }
     public Action getAction() { return action; }
     public Location getStartingLocation() { return startingLocation; }
@@ -35,7 +34,7 @@ public class GameState {
     public void incrementSteps() { stepsToComplete++; }
 
 
-    void initializeWorld() {
+    public void initializeWorld() {
         try {
             initializeCharacters();
             initializeItems();

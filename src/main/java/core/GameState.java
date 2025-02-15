@@ -17,10 +17,23 @@ public class GameState {
     private HashMap<String, Item> items = new HashMap<>();
     private Set<String> parsedActions = new HashSet<>();
 
+    // files to load characters, items, actions and locations
+    private final String charactersFile = "target/classes/characters.txt";
+    private final String itemsFile = "target/classes/items.txt";
+    private final String actionsFile = "target/classes/actions.txt";
+    private final String locationsFile = "target/classes/locations.txt";
+
     public GameState() {}
 
-    boolean getIsRunning() { return isRunning; }
-    void setIsRunning(boolean running) { isRunning = running; }
+    public boolean getIsRunning() { return isRunning; }
+    public Location getCurrentLocation() { return currentLocation; }
+    public Inventory getInventory() { return inventory; }
+    public int getStepsToComplete() { return stepsToComplete; }
+    public Action getAction() { return action; }
+    public Location getStartingLocation() { return startingLocation; }
+    public void setIsRunning(boolean running) { isRunning = running; }
+    public void incrementSteps() { stepsToComplete++; }
+
 
     void initializeWorld() {
         try {
@@ -86,6 +99,7 @@ public class GameState {
 
     public void initializeActions() throws FileNotFoundException {
         Scanner scanner = new Scanner(new FileReader(actionsFile));
+        Control control = new Control();
 
         while (scanner.hasNextLine()) {
             String line = scanner.nextLine().trim();

@@ -1,5 +1,6 @@
 package core;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.*;
@@ -14,14 +15,10 @@ class Game {
     private Scanner scanner;
     private GameState gameState;
 
-    // files to load characters, items, actions and locations
-    private final String charactersFile = "target/classes/characters.txt";
-    private final String itemsFile = "target/classes/items.txt";
-    private final String actionsFile = "target/classes/actions.txt";
-    private final String locationsFile = "target/classes/locations.txt";
-
     public Game() {
         control = new Control();
+        gameState = new GameState();
+        scanner = new Scanner(System.in);
     }
 
     void displayInstructions()
@@ -53,70 +50,73 @@ class Game {
 
     public void play() {
         // core.Game set-up
-        initializeWorld();
-        setIsRunning(true);
+        gameState.initializeWorld();
+        gameState.setIsRunning(true);
         displayInstructions();
 
-        action.getCurrentLocation().displayDescription();
+        gameState.getCurrentLocation().displayDescription();
 
         // core.Game loop for state: playing
         do
         {
-            stepsToComplete++;
-            System.out.println("\nCurrent Step: " + stepsToComplete + "\n\n");
+            gameState.incrementSteps();
+            System.out.println("\nCurrent Step: " + gameState.getStepsToComplete() + "\n\n");
             String input = scanner.nextLine();
 
             ArrayList<String> actionWords = control.validateAndParseInput(input);
             System.out.println();
+
             if (actionWords.isEmpty() || actionWords == null) continue;
-            if (actionWords.get(0).equals("invalid"))
+            String currentWord = actionWords.get(0);
+
+            if (currentWord.equals("invalid"))
             {
                 System.out.println("I don't understand that command.");
                 continue;
             }
 
-            if (actionWords.get(0).equals("exit")|| actionWords.get(0).equals("quit"))
+            if (currentWord.equals("exit")|| currentWord.equals("quit"))
             {
-                endGame(actionWords.get(0));
+                endGame(currentWord);
                 continue;
             }
 
-            if (control.isMovementCommand(actionWords.get(0)))
+            if (control.isMovementCommand(currentWord))
             {
-                action.movePlayer(actionWords.get(0));
+                gameState.getAction().movePlayer(currentWord);
             }
             else if (actionWords.get(0).equals("enter"))
             {
-                action.handleEnterDoorCommand(actionWords);
+                gameState.getAction().handleEnterDoorCommand(actionWords);
             }
             else
             {
-                action.doAction(actionWords);
+                gameState.getAction().doAction(actionWords);
             }
-            if (action.getWin())
+            if (gameState.getAction().getWin())
             {
                 String winMessage = "Congratulations on successfully completing Alice's Adventures in Wonderland!";
                 System.out.println("Steps to Complete core.Game: "
-                        + stepsToComplete + "\n\n"
+                        + gameState.getStepsToComplete() + "\n\n"
                         + winMessage + "\n");
                 endGame("quit");
             }
-        } while (getIsRunning());
+        } while (gameState.getIsRunning());
     }
 
     // Handles if the player ends the game or if the player wins the game
     public void endGame(String quit_word) {
         // if the quit word is exit or q, then double check that the user wants to exit the game rather than an area within the game
         // easy to accidentally press q when going for w and also maybe confusing to have exit when there's exits in the game
-        if (getIsRunning() && quit_word.equals("exit")) {
+        if (gameState.getIsRunning() && quit_word.equals("exit")) {
             System.out.println(
                     "You are about to quit the game. Enter 'yes', 'q', 'y' or 'quit' to "
                             + "confirm or anything else to continue playing.\n> ");
             String input = scanner.nextLine();
 
             if (control.confirmQuitGame(input)) {
-                setIsRunning(false);
-                action.displayAchievements();
+               gameState.setIsRunning(false);
+                gameState.getAction().displayAchievements();
                 System.out.println("The end!");
                 scanner.close();
             }
@@ -125,8 +125,8 @@ class Game {
             }
         }
         else {
-            setIsRunning(false);
-            action.displayAchievements();
+            gameState.setIsRunning(false);
+            gameState.getAction().displayAchievements();
             System.out.println("The end!");
             scanner.close();
         }

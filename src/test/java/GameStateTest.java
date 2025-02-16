@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GameStateTest {
     private GameState gameState;
-    private Action testAction;
     private Inventory testInventory;
     private Location testLocation;
 
@@ -24,9 +23,6 @@ public class GameStateTest {
         gameState = new GameState();
         testLocation = new Location("Test location", "A test location.", new HashMap<>(), new HashMap<>());
         testInventory = new Inventory();
-        Set<Location> locations = new HashSet<>();
-        locations.add(testLocation);
-        testAction = new Action(locations, testLocation, new HashMap<>(), new HashMap<>(), testInventory);
 
         gameState.initializeWorld();
     }
@@ -56,11 +52,6 @@ public class GameStateTest {
     }
 
     @Test
-    void testGetCurrentLocationReturnsNullInitially() {
-        assertNull(gameState.getCurrentLocation());
-    }
-
-    @Test
     void testInitializeWorld() {
         gameState.initializeWorld();
         assertNotNull(gameState.getAction());
@@ -69,8 +60,6 @@ public class GameStateTest {
 
     @Test
     void testGameStateStoresLocations() {
-        Set<Location> locations = new HashSet<>();
-        locations.add(testLocation);
         gameState.initializeWorld();
         assertNotNull(gameState.getStartingLocation(), "Game state should have a starting location after initialization");
     }

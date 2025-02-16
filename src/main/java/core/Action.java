@@ -436,13 +436,13 @@ public class Action {
     // output the achievements that the player earned
     public void displayAchievements()
     {
+        if (achievements == null) {
+            System.out.println("\nYou did not earn any achievements.");
+            return;
+        }
         int achievementsCount = achievements.size();
 
-        if (achievementsCount == 0)
-        {
-            System.out.println("\nYou did not earn any achievements.");
-        }
-        else if (achievementsCount == 1)
+        if (achievementsCount == 1)
         {
             System.out.println("\n1 achievement earned:");
             System.out.println("- " + achievements.iterator().next());

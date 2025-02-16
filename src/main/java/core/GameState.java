@@ -27,11 +27,11 @@ public class GameState {
 
     public boolean getIsRunning() { return isRunning; }
     public Location getCurrentLocation() { return currentLocation; }
-    public int getStepsToComplete() { return stepsToComplete; }
+    public int getStepsToComplete() { return this.stepsToComplete; }
     public Action getAction() { return action; }
     public Location getStartingLocation() { return startingLocation; }
     public void setIsRunning(boolean running) { isRunning = running; }
-    public void incrementSteps() { stepsToComplete++; }
+    public void incrementSteps() { this.stepsToComplete++; }
 
 
     public void initializeWorld() {

@@ -11,34 +11,31 @@ import java.util.Scanner;
 public class GameTest {
 
     private Game game;
-    private GameState gameState;
     private Scanner scanner;
 
     @BeforeEach
     void setUp() {
         scanner = new Scanner("\n");
         game = new Game(scanner);
-        gameState = game.getGameState();
-        gameState.initializeWorld();
+        game.getGameState().initializeWorld();
     }
 
     @AfterEach
     void tearDown() {
         game = null;
-        gameState = null;
         scanner.close();
     }
 
     @Test
     void testGameStartsRunning() {
-        gameState.setIsRunning(true);
-        assertTrue(gameState.getIsRunning());
+        game.getGameState().setIsRunning(true);
+        assertTrue(game.getGameState().getIsRunning());
     }
 
     @Test
     void testGameEndsCorrectly() {
         game.endGame("quit");
-        assertFalse(gameState.getIsRunning());
+        assertFalse(game.getGameState().getIsRunning());
     }
 
     @Test
@@ -53,10 +50,10 @@ public class GameTest {
         // Simulate user input: "north" followed by "quit"
         String input = "north\nquit\n";
         scanner = new Scanner(input);
-
+        game = new Game(scanner);
         game.play();
 
-        assertTrue(gameState.getStepsToComplete() > 0);
-        assertFalse(gameState.getIsRunning());
+        assertTrue(game.getGameState().getStepsToComplete() > 0);
+        assertFalse(game.getGameState().getIsRunning());
     }
 }

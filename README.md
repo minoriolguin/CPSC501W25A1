@@ -2,8 +2,7 @@
 <p>This codebase is originally from a course C++ for Programmers taken at Athabasca University.
 I wrote this code in C++ and I began this assignment by translating my code into Java. 
 I chose to translate this code to Java for this project because I wanted to make improvements 
-to my game and I feel more comfortable writing unit test in JUnit. I also have some more familiarity with 
-data structures in Java than in C++. </p>
+to my game and I feel more comfortable writing unit test in JUnit. </p>
 
 ## Refactoring 1: Encapsulate Field and Encapsulate Collection
 #### SHA: 4397b92625f45d0306be1a3d6a3fec2a16721330
